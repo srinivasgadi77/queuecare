@@ -35,7 +35,7 @@ export default function Admin(){
  useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal])
  function go(i,f='all'){T(i);Q('');F(f);P(0);M(null);N('');E('')}
  function open(action,h,member){E('');N('');K('');C(h?.id||data?.hospitals.find(x=>x.enabled&&!x.demo)?.id||1);R('Reception');L(h?.plan||'Trial');M({action,h,member,rev:data?.rev})}
- if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QueueCare</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Sign in with the platform owner’s account to manage hospitals and staff.</p><a className="primary full" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Sign in with ChatGPT</a><a href="/" className="full">Staff sign-in</a></div></main>
+ if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>Qgo</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Sign in with the platform owner’s account to manage hospitals and staff.</p><a className="primary full" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Sign in with ChatGPT</a><a href="/" className="full">Staff sign-in</a></div></main>
  if(!data)return <main>{error||'Opening Super Admin…'}{error&&<button onClick={()=>load()}>Try again</button>}</main>
  const {hospitals:all,threshold,events,now}=data,enabled=all.filter(h=>h.enabled),sum=k=>enabled.reduce((n,h)=>n+h[k],0)
  const avg=sum('count')?Math.round(sum('total')/sum('count'))+' min':'—'
@@ -60,7 +60,7 @@ export default function Admin(){
  const url=h?.id?'/?hospital='+h.id:'/'
  const trials=enabled.filter(trial).length,delayed=enabled.filter(long).length
  return <div className="adminApp">
- <div className="adSide"><div className="adLogo"><i><Activity/></i><div>QueueCare<small>SUPER ADMIN</small></div></div>
+ <div className="adSide"><div className="adLogo"><i><Activity/></i><div>Qgo<small>SUPER ADMIN</small></div></div>
  <div className="adNav">{tabs.map((t,i)=>{const Icon=icons[i];return <button key={t} aria-current={tab===i?'page':undefined} onClick={()=>go(i)}><Icon/>{t}</button>})}</div>
  <div className="adProfile"><span className="avatar">SG</span><div><b>Srini Gadi</b><small>Platform owner</small></div></div></div>
  <div className="adBody">

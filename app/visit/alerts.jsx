@@ -71,7 +71,7 @@ export default function Alerts({request,visit,soundSlot}){
  }
  async function test(){
  if(busy)return
- B(true);H('Switch apps or lock your phone now. QueueCare will send a test in 8 seconds.')
+ B(true);H('Switch apps or lock your phone now. Qgo will send a test in 8 seconds.')
  try{
  const reg=await timeout(navigator.serviceWorker.ready)
  const sub=await timeout(reg.pushManager.getSubscription())
@@ -83,7 +83,7 @@ export default function Alerts({request,visit,soundSlot}){
  H('The connection expired. Enable phone alerts again.')
  }else if(res.reason==='wait')H('Wait 30 seconds between tests.')
  else if(res.status)H('The push service rejected the test (HTTP '+res.status+'). Please tell reception.')
- else H('QueueCare couldn’t reach the push service. Keep the visit open and try again.')
+ else H('Qgo couldn’t reach the push service. Keep the visit open and try again.')
  }catch{H('Test failed. Check your network and notification permission.')}
  finally{B(false)}
  }
@@ -92,9 +92,9 @@ export default function Alerts({request,visit,soundSlot}){
  <div className="alertBox">
  <div className="line"><Bell size={17}/><b>Lock-screen alerts</b><span className="spacer"/><small>{busy?'Checking…':enabled?'Connected':access==='denied'?'Blocked':'Off'}</small></div>
  {apple?<div className="steps"><p>For alerts in other apps or while locked, open this visit in Safari.</p>
- <ol><li>Tap <Share size={15}/> <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> if shown and tap <b>Add</b>.</li><li>Open the new <b>QueueCare</b> icon, enable phone alerts and tap <b>Allow</b>.</li></ol>
+ <ol><li>Tap <Share size={15}/> <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> if shown and tap <b>Add</b>.</li><li>Open the new <b>Qgo</b> icon, enable phone alerts and tap <b>Allow</b>.</li></ol>
  <small>Requires iOS 16.4 or later. Each visit has its own private link.</small></div>:<>
- {android&&<p className="steps">{access==='unavailable'?'Open this visit in a regular Chrome tab on Android to enable notifications.':access==='denied'?'In Chrome, open Settings → Site settings → Notifications and allow QueueCare. In Android Settings, allow notifications for Chrome, then return here.':enabled?'Android alerts are on for “You’re next” and “Your turn”.':'On Android, tap Enable phone alerts and choose Allow. No installation needed.'}</p>}
+ {android&&<p className="steps">{access==='unavailable'?'Open this visit in a regular Chrome tab on Android to enable notifications.':access==='denied'?'In Chrome, open Settings → Site settings → Notifications and allow Qgo. In Android Settings, allow notifications for Chrome, then return here.':enabled?'Android alerts are on for “You’re next” and “Your turn”.':'On Android, tap Enable phone alerts and choose Allow. No installation needed.'}</p>}
  <p role="status">{hint||(enabled?(android?'Check that notifications can play sound and appear on your lock screen.':'Phone alerts are connected. Start the test, then switch apps or lock your screen.'):'Allow notifications for alerts while your phone is locked or you’re using another app. Your token may appear on screen.')}</p>
  {enabled&&<button className="primary full" disabled={busy} onClick={test}>Test in 8 seconds</button>}
  {!(android&&['denied','unavailable'].includes(access))&&<button className="outline full" disabled={busy||!visit} onClick={toggle}>{enabled?'Turn off phone alerts':'Enable phone alerts'}</button>}
