@@ -1,0 +1,27 @@
+# QueueCare
+
+Source snapshot from release c7d5beb. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+
+## Application map
+
+- app/page.jsx and app/doctor.jsx — reception, QR tickets and doctor console
+- app/admin/ — hospital and staff administration
+- app/visit/ — patient status, refresh, audio and alert setup
+- app/notifications.js and public/alerts.js — push delivery and background notifications
+- app/model.js and app/registry.js — queue logic and permissions
+- app/api/ and app/track/ — staff and patient routes
+- db/ and drizzle/ — schema and migrations
+
+## Automated checks
+
+Use Node.js 22.13 or later, npm and a shell such as Bash.
+
+```bash
+npm ci
+for file in *.test.mjs; do node "$file" || exit 1; done
+TEST_ANDROID=1 node onboarding.test.mjs
+```
+
+## Hosting
+
+This project uses React, Vinext, Cloudflare Workers and a D1 binding named DB. The original site uses ChatGPT Sites authentication and environment configuration. A separate deployment needs its own database, migrations and staff identity integration. Do not trust client-provided identity headers. See FRAMEWORK.md for the original starter notes. Git pushes to an external repository do not update the live site.
