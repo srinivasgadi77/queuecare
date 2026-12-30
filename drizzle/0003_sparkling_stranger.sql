@@ -1,0 +1,1 @@
+ALTER TABLE `devices` ADD `reminded` integer DEFAULT 0 NOT NULL;

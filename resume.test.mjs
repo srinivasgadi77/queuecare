@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+import {watchVisit} from './app/visit/refresh.js'
+globalThis.window=new EventTarget()
+globalThis.document=Object.assign(new EventTarget(),{visibilityState:'hidden'})
+globalThis.location={hash:'#example'}
+const worker=new EventTarget()
+Object.defineProperty(globalThis,'navigator',{value:{serviceWorker:worker}})
+const delay=()=>new Promise(r=>setTimeout(r,70))
+const push=key=>worker.dispatchEvent(new MessageEvent('message',{data:{type:'queue-updated',key}}))
+let count=0,release
+const results=[]
+const stop=watchVisit(()=>++count===1?new Promise(r=>release=r):count,v=>results.push(v),()=>assert.fail(),()=>false)
+push('other')
+await delay()
+assert.equal(count,1)
+push('example')
+await delay()
+assert.deepEqual(results,[2])
+release(1)
+await delay()
+assert.deepEqual(results,[2])
+document.visibilityState='visible'
+document.dispatchEvent(new Event('visibilitychange'))
+window.dispatchEvent(new Event('focus'))
+window.dispatchEvent(new Event('pageshow'))
+await delay()
+assert.deepEqual(results,[2,3])
+window.dispatchEvent(new Event('online'))
+await delay()
+assert.deepEqual(results,[2,3,4])
+stop()
+push('example')
+await delay()
+assert.equal(count,4)
+console.log('Hidden push update, isolation, stale response, resume, reconnect and cleanup passed')

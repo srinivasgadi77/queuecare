@@ -1,0 +1,86 @@
+import {staff} from './app/access.js'
+import {change,active,status,sample,minute} from './app/model.js'
+import assert from 'node:assert/strict'
+const headers=new Headers()
+assert.equal(staff(headers,'staff@example.com'),false)
+headers.set('oai-authenticated-user-id','demo')
+headers.set('oai-authenticated-user-email','staff@example.com')
+assert.equal(staff(headers,undefined),false)
+assert.equal(staff(headers,'other@example.com'),false)
+assert.equal(staff(headers,'staff@example.com'),true)
+let t=Date.now(),s=sample(t),d=s.docs[0]
+function act(action,token,extra={}){change(s,{action,doc:0,token,...extra},t)}
+act('add',null,{name:'Example'})
+const p=d.q.at(-1),view=()=>status(d,p,t)
+assert.equal(p.key.length,36)
+assert.equal(p.expires,t+1440*minute)
+assert.equal(view().position,11)
+assert(!('name' in view()||'phone' in view()||'key' in view()))
+act('next');assert.equal(view().position,10)
+act('pause');t+=3*minute;assert.equal(view().state,'paused')
+act('resume');act('delay');assert.equal(view().minutes,105)
+act('hold',p.token);assert.equal(view().state,'held')
+act('return',p.token)
+while(d.q.length)act('next')
+assert.equal(view().state,'called')
+act('finish');assert(!active(d).includes(p))
+console.log('Access, tracking and queue checks passed')
+import {visitAction,atTime,wait,breaks,schedule,summary} from './app/model.js'
+for(const duration of breaks){
+ const s=sample(t),d=s.docs[0],p=d.q[0]
+ change(s,{action:'break',doc:0,duration},t)
+ assert.equal(status(d,p,t).state,'break')
+ assert.equal(wait(d,0,t),7+duration)
+ assert.throws(()=>change(s,{action:'next',doc:0},t+1000))
+ const end=t+duration*minute
+ assert.equal(wait(d,0,end),7)
+ assert.equal(status(d,p,end).state,'waiting')
+ assert.equal(atTime(d,end).pause,0)
+ change(s,{action:'next',doc:0},end)
+ assert.equal(s.docs[0].current.token,p.token)
+}
+{
+ const s=sample(t),d=s.docs[0],p=d.q[0]
+ change(s,{action:'break',duration:30,doc:0},t)
+ change(s,{action:'resume',doc:0},t+3*minute)
+ assert.equal(wait(d,0,t+3*minute),7)
+ assert.equal(wait(d,0,t+10*minute),5)
+ assert.equal(wait(d,0,t+12*minute),3)
+ assert.equal(wait(d,1,t+15*minute),15)
+ assert.equal(status(d,p,t+13*minute).late,true)
+ assert.equal(d.q[0],p)
+ change(s,{action:'delay',doc:0},t+12*minute)
+ assert.equal(wait(d,0,t+12*minute),8)
+}
+{
+ const s=sample(t),d=s.docs[0],p=d.q[0],next=d.q[1]
+ change(s,{action:'ticket',doc:0,token:p.token},t)
+ const request=(action,duration)=>visitAction(s,p.key,action,duration,t)
+ assert.equal(request('next'),null)
+ assert.equal(request('late',17),null)
+ assert.equal(visitAction(s,p.key,'cancel',null,p.expires),null)
+ change(s,request('late',20),t)
+ assert.equal(d.q[0],next)
+ assert.equal(p.expected,t+20*minute)
+ assert.equal(status(d,p,t).state,'held')
+ assert.equal(request('late',20),null)
+ change(s,request('arrive'),t)
+ assert.equal(d.q.at(-1),p)
+ assert(p.here)
+ assert.equal(request('arrive'),null)
+ change(s,request('cancel'),t)
+ assert.equal(request('cancel'),null)
+ assert(!active(d).includes(p))
+ assert.equal(d.past[0].status,'Cancelled')
+ change(s,{action:'ticket',doc:0,token:next.token},t)
+ change(s,{action:'next',doc:0},t)
+ assert.equal(visitAction(s,next.key,'cancel',null,t),null)
+ assert.equal(visitAction(s,next.key,'late',20,t),null)
+}
+console.log('Break, overrun, late arrival, isolation and cancellation checks passed')
+const {roomLabel}=await import('./app/model.js')
+assert.equal(roomLabel({room:'501'}),'Room # 501')
+assert.equal(roomLabel({room:'Room 101'}),'Room # 101')
+assert.equal(roomLabel({room:'Room # 101',floor:'Floor 1'}),'Room # 101 · Floor 1')
+assert.equal(roomLabel({room:'B-2',floor:'Ground floor'}),'Room # B-2 · Ground floor')
+console.log('New and existing room labels passed')

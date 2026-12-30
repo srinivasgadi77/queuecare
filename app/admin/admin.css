@@ -1,0 +1,49 @@
+.adminApp{display:grid;grid-template-columns:235px minmax(0,1fr);background:#f3f7fa;min-height:100vh;color:#14273b;--stroke:#dbe4eb}
+.adSide{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:white;padding:28px 17px;border-right:1px solid var(--stroke)}
+.adLogo,.adProfile,.adFlex,.adMetric,.adSearch,.adPair,.adDrop,.adBar{display:flex;align-items:center;gap:12px}
+.adLogo{font-size:23px;font-weight:750;letter-spacing:-.7px;padding-left:9px}
+.adLogo i{width:41px;height:41px;border-radius:13px}
+.adLogo small{font-size:11px;letter-spacing:1.55px;margin-top:3px}
+.adNav{margin-top:42px;display:grid;gap:7px}
+.adNav button{justify-content:flex-start;gap:14px;padding:14px 15px;font-size:15px;color:#425466;font-weight:500;white-space:nowrap}
+.adNav button[aria-current]{background:#dcf4ee;color:#006e64;font-weight:bold}
+.adProfile{margin-top:auto;padding:21px 6px 0;border-top:1px solid var(--stroke);font-size:14px}
+.adProfile .avatar,.adIcon,.adLetter{display:grid;place-items:center;flex-shrink:0}
+.adProfile .avatar{background:#007970;color:white;font-weight:bold}
+.adProfile small,.adHospital small,.adList small{margin-top:5px;font-weight:400;font-size:13px}
+.adBody{width:100%;max-width:1510px;margin:0 auto;padding:36px clamp(22px,3vw,54px)}
+.adFlex{justify-content:space-between}
+.adTitle{margin-bottom:25px}.adTitle small{font-size:13px;gap:5px;margin-top:7px}.adTitle small button{padding:3px}.adTitle small svg{width:14px;height:14px}
+.adminApp h1{font-size:clamp(26px,2.4vw,36px)}.adminApp h2{font-size:21px}
+.adMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.adMetric,.adNotices button,.adminApp .panel{border:1px solid var(--stroke);background:white;box-shadow:0 2px 3px #162c4204;border-radius:14px}
+.adMetric{padding:22px 16px;gap:13px}
+.adIcon{height:44px;width:44px;border-radius:13px}
+.adIcon svg{min-height:23px;min-width:23px}
+.adMetric small{font-weight:600;font-size:14px}.adMetric strong{font-size:30px;letter-spacing:-1px;display:block;margin-top:5px}
+.teal,.c0{background:#dbf7ef;color:#006b5d}.blue,.c3{background:#e5efff;color:#2869ba}.violet,.c1{background:#eeebff;color:#604bb3}.orange,.c2,.adBadge.orange{background:#fff1dc;color:#9e5108}
+.adBar{justify-content:space-between;padding:20px 24px;flex-wrap:wrap}
+.adBar p{font-size:14px;margin:0}.adSearch{padding:0 12px;border:1px solid var(--stroke);border-radius:9px;color:#687e8f;gap:6px;max-width:100%}.adSearch input:not([type=checkbox]){border:none;margin:0;font-size:14px;padding:11px 5px}
+.adScroll{overflow:auto}.adScroll table th{background:#f2f6f9;color:#43576b;font-weight:bold;font-size:13px}
+.adScroll th,.adScroll td{padding:12px 17px;height:auto}.adScroll td{font-size:15px;height:73px}
+.adScroll td:first-child,.adScroll th:first-child{padding-left:24px;color:inherit}
+.adScroll tbody tr{cursor:default}.adScroll tr:last-child td{border-bottom:0}
+.adHospital{text-align:left;gap:12px;padding:3px;font-size:15px;justify-content:flex-start;overflow-wrap:anywhere;white-space:normal;min-width:172px}
+.adLetter{height:39px;width:39px;border-radius:10px;font-size:17px}
+.adBadge,.adFilter{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;background:#dff7e9;color:#106747;border-radius:8px;font-size:13px;font-weight:600}
+.adBadge:before{content:'';height:7px;width:7px;border-radius:50%;background:currentColor}.adBadge.grey{background:#edf1f6;color:#41596c}
+.adFilter{margin:0 0 15px 20px}
+.adFoot{padding:16px 23px;border-top:1px solid var(--stroke)}.adFoot small{font-size:13px}
+.adHeading{margin:28px 0 15px}.adNotices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.adNotices button{padding:18px 15px;justify-content:flex-start;text-align:left;line-height:1.45;font-weight:500}
+.adNotices button:hover{border-color:var(--accent)}.adNotices svg{color:#a96007}.adNotices b{margin-left:auto;color:var(--accent);font-size:13px}
+.adNote,.adStaff p{font-size:14px;color:#596f81;line-height:1.6}
+.adStaff{border-top:1px solid var(--stroke);padding:17px 23px}.adStaff p{margin:12px 0 0}.adMember{padding:9px 0 0;font-size:14px;flex-wrap:wrap;overflow-wrap:anywhere}
+.adminApp dialog{width:min(485px,94%);overflow-wrap:anywhere}
+.adPair{display:grid;grid-template-columns:1fr 1fr}.adminApp a{text-decoration:none;text-align:center;border-radius:9px;font-size:14px;font-weight:600;color:inherit}.adminApp a.primary{color:white}
+.adList{border-block:1px solid var(--stroke);margin:18px 0}.adList>div{padding:14px 0;font-size:14px}
+.adForm{max-width:540px}.adForm label{font-weight:600;font-size:14px}.adForm input:not([type=checkbox]),.adDrop select{font-size:16px;font-weight:400;border-radius:8px;min-width:0}.adDrop{position:relative}.adDrop select{padding:11px 34px 11px 10px;border:1px solid var(--stroke);width:100%;max-width:100%;margin:6px 0 0}.adDrop svg{position:absolute;right:10px;pointer-events:none}.adForm small{line-height:1.55}
+@media(max-width:1210px){.adminApp{grid-template-columns:204px minmax(0,1fr)}.adSide{padding-inline:11px}.adLogo{font-size:20px}.adMetrics{grid-template-columns:repeat(2,1fr)}.adNotices{grid-template-columns:1fr}.adMetric{padding:16px}.adScroll td,.adScroll th{padding:10px 12px}}
+@media(max-width:900px){.adminApp{display:block}.adSide{height:auto;position:static;padding:16px 14px 0;border-bottom:1px solid var(--stroke)}.adProfile{display:none}.adNav{display:flex;overflow:auto;margin:15px 0 0;padding-bottom:10px;gap:4px}.adNav button{font-size:14px;padding:11px 13px;gap:8px}.adBody{padding:24px 16px}.adMetric strong{font-size:26px}.adHospital{min-width:145px}}
+@media(max-width:550px){.adIcon{width:31px;height:31px;border-radius:8px}.adIcon svg{min-width:18px;min-height:18px}.adMetric{padding:12px 10px;gap:9px}.adMetric small{font-size:12px}.adMetric strong{font-size:23px}.adMetrics{gap:9px}.adTitle{gap:8px;flex-wrap:wrap}.adminApp h1{font-size:22px}.adTitle .primary{padding:11px 9px;font-size:13px;gap:5px}.adBar,.adStaff,.adFoot{padding:15px}.adSearch{width:100%}.adBody{padding-inline:12px}.adStaff .adFlex{flex-wrap:wrap}.adPair{grid-template-columns:1fr}.adScroll td:first-child,.adScroll th:first-child{padding-left:12px}.adScroll td{font-size:14px}.adHospital{font-size:14px}.adLetter{width:30px;height:32px}.adNotices{gap:9px}.adminApp dialog{padding:18px}}
+.adContact{background:#edf7f5;padding:14px;margin:16px 0;border-radius:10px;line-height:1.65}.adContact p{margin:5px 0 0;font-size:14px}.adminApp .adContact a,.adminApp td a{color:#00695f;text-decoration:underline;text-underline-offset:3px}

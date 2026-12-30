@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {writeFileSync,unlinkSync} from 'node:fs'
+const file='./.check-shortcuts.mjs'
+const out=await build({stdin:{contents:"export {Doctor} from './app/doctor.jsx';export {default as Alerts} from './app/visit/alerts.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
+writeFileSync(file,out.outputFiles[0].text)
+try{
+ const {Doctor,Alerts}=await import(file)
+ const patient={token:'A-01',name:'Test',here:true}
+ const doc={q:[patient],held:[],past:[],minutes:10}
+ function check(current,here,expected){
+ const steps=[]
+ const d={...doc,current,q:[{...patient,here}],start:Date.now(),extra:0}
+ const screen=Doctor({d,now:Date.now(),open:m=>steps.push(m),run:a=>steps.push(a)})
+ const buttons=screen.props.children[0].props.children
+ buttons.find(b=>b?.type==='button').props.onClick()
+ assert.deepEqual(steps,[expected])
+ }
+ check(null,true,'next')
+ check(null,false,'Call next patient')
+ check({...patient,token:'A-00'},true,'Call next patient')
+ const page=renderToStaticMarkup(createElement(Alerts,{visit:{state:'waiting',minutes:10}}))
+ assert.match(page,/Queue alerts/)
+ assert.match(page,/Enable sound/)
+ assert.match(page,/Enable phone alerts/)
+ console.log('Call shortcuts, confirmation paths and alert rendering passed')
+}finally{unlinkSync(file)}
