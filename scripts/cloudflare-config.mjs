@@ -17,4 +17,4 @@ config.vars={
 }
 config.d1_databases=[{binding:'DB',database_name:'queuecare',database_id:setting('D1_ID',/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i),migrations_dir:'../../drizzle'}]
 writeFileSync(file,JSON.stringify(config,null,2)+'\n')
-console.log('Configured the local build for QueueCare. No remote changes made.')
+console.log('Configured the local build for Qgo. No remote changes made.')

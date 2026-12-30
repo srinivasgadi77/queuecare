@@ -1,6 +1,6 @@
-# QueueCare hospital access with email codes
+# Qgo hospital access with email codes
 
-This version runs independently on Cloudflare Workers. Cloudflare Access verifies a staff member’s email with a one-time PIN. QueueCare checks their hospital, role and assigned doctor on each staff request. The patient QR page remains public and requires a private visit token to retrieve any details.
+This version runs independently on Cloudflare Workers. Cloudflare Access verifies a staff member’s email with a one-time PIN. Qgo checks their hospital, role and assigned doctor on each staff request. The patient QR page remains public and requires a private visit token to retrieve any details.
 
 The original ChatGPT-hosted deployment still uses ChatGPT sign-in. These are separate deployments with separate databases. Existing QR codes belong to their original host. Use fictional data through the pilot and close all active visits before a cutover.
 
@@ -24,7 +24,7 @@ Record the D1 database ID. If the database already exists, use its ID after veri
 
 ## 2. Configure one staff application
 
-Open [Zero Trust → Access controls → Applications](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) and add a self-hosted application named QueueCare staff. Use one application with the same hostname and the following paths as separate public hostname entries so the audience stays the same.
+Open [Zero Trust → Access controls → Applications](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) and add a self-hosted application named Qgo staff. Use one application with the same hostname and the following paths as separate public hostname entries so the audience stays the same.
 
 | Path | Purpose |
 | --- | --- |
@@ -71,11 +71,11 @@ This creates a fresh database schema. The default Main clinic contains sample en
 
 1. Open https://YOUR-HOST/admin. Use the owner email and the PIN from Cloudflare. Only the owner can manage the staff directory.
 2. Choose **Hospitals → Add hospital**. Enter the name, manager’s contact number, doctor limit and optional manager login email. The phone is for contact only. A login email grants Manager access immediately. Leave the field blank if the email is unconfirmed.
-3. Add that exact email to the Cloudflare Access Allow policy. Do this for every new staff member. The policy verifies who can reach the staff app. The QueueCare grant determines which hospital and operations they can access.
+3. Add that exact email to the Cloudflare Access Allow policy. Do this for every new staff member. The policy verifies who can reach the staff app. The Qgo grant determines which hospital and operations they can access.
 4. Use **Copy manager invitation** and share it directly with the manager. The hospital link looks like https://YOUR-HOST/staff?hospital=3. Always copy the actual link. No email is sent when creating a hospital.
 5. The manager opens the link, enters the invited email, requests a code and signs in. They can add doctors with room, floor and timing.
 6. For each receptionist or doctor, open **Staff access → Grant access**, select the hospital, enter their individual email and select a role. For a Doctor, select an existing doctor profile. Choose **Copy invitation**. Never share a PIN or an owner account.
-7. For departures, revoke the QueueCare grant first. Remove the email from the Access policy if no other hospital needs it and revoke the Cloudflare session. For a role change, revoke and grant again.
+7. For departures, revoke the Qgo grant first. Remove the email from the Access policy if no other hospital needs it and revoke the Cloudflare session. For a role change, revoke and grant again.
 
 | Role | Scope |
 | --- | --- |

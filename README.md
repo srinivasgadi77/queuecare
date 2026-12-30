@@ -1,4 +1,4 @@
-# QueueCare
+# Qgo
 
 Independent Cloudflare Workers edition with email one-time PIN login for staff. See the [setup and hospital onboarding guide](CLOUDFLARE.md).
 

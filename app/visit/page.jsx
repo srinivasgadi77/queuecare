@@ -46,7 +46,7 @@ export default function Visit(){
  }catch(e){H(e.message==='409'?'The queue changed. Check your current status and try again.':'Could not confirm the change. Check your status or contact reception.');M('')}
  finally{B(false);changing.current=false}
  }
- return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><div className="line brand"><i><Activity/></i>QueueCare</div>
+ return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><div className="line brand"><i><Activity/></i>Qgo</div>
  {x?.hospital&&<div className="hospitalName">{x.hospital}</div>}
  {x&&!x.cancelled&&!offline&&<section><div><div className="ticketIdentity"><div><label>YOUR TOKEN</label><h1>{x.token}</h1></div>{x.patientName&&<div><label>PATIENT</label><strong>{x.patientName}</strong></div>}</div><h2>Doctor : {x.doctor}</h2><div className="visitRoom"><MapPin size={18} aria-hidden="true"/>{x.room}</div></div></section>}
  {offline?<p className="warn">Connection interrupted. Retrying… Please check with reception.</p>:x===undefined?<p>Checking your visit…</p>:x?.cancelled?<div className="panel pad"><h2>Visit cancelled</h2><p>Your token has been removed. Contact reception if you need a new visit.</p></div>:!x?<div className="panel pad"><h2>Visit link closed</h2><p>This visit has ended, or the link is invalid or expired. Please ask reception for assistance.</p></div>:<>
