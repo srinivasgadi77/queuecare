@@ -59,7 +59,7 @@ export async function dispatch(before,s,now,origin){
  if(!claim.meta.changes)return true
  }
  const body=reminder?'You’re next in line. Please be ready.':summary(x)
- const result=await sendPush(sub,config,{title:'Qgo · '+x.token,body,key:row.ticket,at:now,reminder,called:x.state==='called'})
+ const result=await sendPush(sub,config,{title:'MyTurn · '+x.token,body,key:row.ticket,at:now,reminder,called:x.state==='called'})
  return !!result.ok
  }catch{return false}
  })
