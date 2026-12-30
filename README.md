@@ -1,6 +1,6 @@
 # QueueCare
 
-Source snapshot from release c7d5beb. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Independent Cloudflare Workers edition with email one-time PIN login for staff. See the [setup and hospital onboarding guide](CLOUDFLARE.md).
 
 ## Application map
 
@@ -24,4 +24,4 @@ TEST_ANDROID=1 node onboarding.test.mjs
 
 ## Hosting
 
-This project uses React, Vinext, Cloudflare Workers and a D1 binding named DB. The original site uses ChatGPT Sites authentication and environment configuration. A separate deployment needs its own database, migrations and staff identity integration. Do not trust client-provided identity headers. See FRAMEWORK.md for the original starter notes. Git pushes to an external repository do not update the live site.
+This branch uses Cloudflare Access and a D1 binding named DB. The ChatGPT-hosted app is separate. See [CLOUDFLARE.md](CLOUDFLARE.md) for deployment, permissions and testing.

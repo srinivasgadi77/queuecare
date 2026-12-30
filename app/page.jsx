@@ -1,4 +1,5 @@
 "use client"
+import {portal,method,signIn,signOut} from './login'
 import {Ticket,Doctor} from './doctor'
 import {QrCode} from 'lucide-react'
 import {useState,useEffect,useRef} from 'react'
@@ -9,7 +10,13 @@ export default function Page(){
  const lock=useRef(false),offset=useRef(0),dialog=useRef()
  function api(){return '/api'+location.search}
  function receive(x){if(x.role==='Doctor')V('Doctor');offset.current=x.now-Date.now();N(x.now);S(x);I(prev=>x.docs[prev]?prev:0)}
- async function refresh(){if(lock.current)return;try{const r=await fetch(api(),{cache:'no-store'});if(r.status===403){S(null);E('auth');lock.current=true;return}if(!r.ok)throw Error();const x=await r.json();if(!lock.current){receive(x);E('')}}catch{E('Connection lost. Check the queue before continuing.')}}
+ async function denied(r){
+ if(![401,403].includes(r.status)&&!r.redirected)return false
+ const info=await r.json().catch(()=>({}))
+ lock.current=true;S(null);M('');E(info.signedIn?'denied':'auth')
+ return true
+ }
+ async function refresh(){if(lock.current)return;try{const r=await fetch(api(),{cache:'no-store'});if(await denied(r))return;if(!r.ok)throw Error();const x=await r.json();if(!lock.current){receive(x);E('')}}catch{E('Connection lost. Check the queue before continuing.')}}
  useEffect(()=>{const u=new URLSearchParams(location.search);if(u.has('doctor')){V('Doctor');I(Math.max(0,Number(u.get('doctor'))||0))}refresh();let a=setInterval(refresh,5000),b=setInterval(()=>N(Date.now()+offset.current),1000);return()=>{clearInterval(a);clearInterval(b)}},[])
  useEffect(()=>{
  const hospitalId=s?.hospitalId
@@ -18,7 +25,7 @@ export default function Page(){
  async function check(){
  if(running)return
  running=true
- try{await fetch(api(),{method:'POST',headers:{'x-queue':'desk','content-type':'application/json'},body:JSON.stringify({action:'reminders',hospitalId}),signal:AbortSignal.timeout(12000)})}
+ try{const res=await fetch(api(),{method:'POST',headers:{'x-queue':'desk','content-type':'application/json'},body:JSON.stringify({action:'reminders',hospitalId}),signal:AbortSignal.timeout(12000)});await denied(res)}
  catch{}finally{running=false}
  }
  check()
@@ -27,13 +34,14 @@ export default function Page(){
  },[s?.hospitalId])
  useEffect(()=>{if(modal){dialog.current?.showModal();if(modal==='Add patient')dialog.current?.querySelector('input[name=name]')?.focus()}else dialog.current?.close()},[modal])
  function open(m,p){E('');M(m);P(p?.token||'');lock.current=!!m}
- function switchTo(v,i=idx){V(v);Q('');const params=new URLSearchParams(location.search);if(v==='Doctor')params.set('doctor',i);else params.delete('doctor');history.replaceState(null,'','/?'+params)}
+ function switchTo(v,i=idx){V(v);Q('');const params=new URLSearchParams(location.search);if(v==='Doctor')params.set('doctor',i);else params.delete('doctor');history.replaceState(null,'',portal+'?'+params)}
  function home(i){I(i);T('Waiting');switchTo(view==='Doctor'?'Doctor':'Queue',i)}
  async function run(action,data={}){
  if(busy)return
  B(true);lock.current=true;E('')
  try{
  const r=await fetch(api(),{method:'POST',headers:{'content-type':'application/json','x-queue':'desk'},body:JSON.stringify({action,doc:idx,rev:s.rev,hospitalId:s.hospitalId,token:id,...data})})
+ if(await denied(r))return
  const x=await r.json()
  if(!r.ok){if(r.status===409){open('');B(false);await refresh()}E(x.error);return}
  receive(x);open('')
@@ -46,7 +54,7 @@ export default function Page(){
  }catch{E('Could not confirm. Close and refresh before retrying.')}
  finally{B(false);if(!modal&&!dialog.current?.open)lock.current=false}
  }
- if(!s&&error==='auth')return <main className="visit"><div className="line brand"><i><Activity/></i>QueueCare</div><div className="panel pad"><h2>Staff sign-in</h2><p>Reception and doctor controls are available to authorised staff accounts.</p><a className="primary full" target="_top" href={'/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search)}>Sign in with ChatGPT</a><p>Here for a visit? Scan the QR code provided by reception to see your personal queue status.</p></div></main>
+ if(!s&&['auth','denied'].includes(error))return <main className="visit"><div className="line brand"><i><Activity/></i>QueueCare</div><div className="panel pad"><h2>{error==='denied'?'No access to this hospital':'Staff sign-in'}</h2>{error==='denied'?<><p>Check that you used the invited email address and the correct hospital link. Ask your administrator to verify your role.</p><a className="primary full" target="_top" href={signOut}>Sign out</a></>:<><p>Use the email address your hospital administrator registered with QueueCare.</p><a className="primary full" target="_top" href={signIn(portal+location.search)}>Sign in with {method}</a></>}<p>Here for a visit? Scan the QR code provided by reception to see your personal queue status.</p></div></main>
  if(!s)return <main>{error||'Opening reception…'}</main>
  const form=a=>e=>{e.preventDefault();run(a,{...Object.fromEntries(new FormData(e.target)),...(a==='add'?{here:e.nativeEvent.submitter?.value==='arrived'}:{})})}
  const canAdd=s.docs.length<s.limit
@@ -61,7 +69,7 @@ export default function Page(){
  <small>QueueCare uses the consultation length to estimate each waiting patient’s turn.</small>
  {!d&&s.role==='Reception'&&<small>Check the details before saving. Only a manager or the owner can change them later.</small>}</>
  if(!s.docs.length)return <><header><nav><b><i><Activity/></i>QueueCare</b><span className="spacer"/>{s.role==='Owner'&&<a className="ownerLink" href="/admin">Super Admin</a>}</nav></header>
- <main className="visit"><div className="hospitalName">{s.hospital}<span>{s.role}</span></div>
+ <main className="visit"><div className="hospitalName">{s.hospital}<span>{s.role}</span><a className="staffExit" target="_top" href={signOut}>Sign out</a></div>
  <div className="panel pad"><h2>Add the first doctor</h2><p>0 of {s.limit} doctor slots used. Add a doctor to start registering patients.</p>
  <form onSubmit={form('doctor')}>{inputs()}<button className="primary" disabled={busy}><Plus/>Add doctor</button></form>
  {error&&<p role="alert" className="warn">{error}</p>}</div></main></>
@@ -74,7 +82,7 @@ export default function Page(){
  const clinical=view==='Doctor'||s.role==='Doctor',manager=['Owner','Manager'].includes(s.role)
  const addDoc=modal==='Add doctor'
  return <><header><nav><b><i><Activity/></i>QueueCare</b>{['Queue','Doctor','History','WhatsApp'].map((v,j)=>s.role==='Doctor'&&j!==1?null:<button key={v} className={v===view?'active':''} onClick={()=>switchTo(v)}>{[<LayoutList/>,<Stethoscope/>,<History/>,<MessageCircle/>][j]}{j===0?'Reception':j===3?'Messages':v}</button>)}<span className="spacer"/><small className="clock"><Clock3/>{time(now)} IST</small>{s.role==='Owner'&&<a href="/admin" className="ownerLink">Super Admin</a>}{!clinical&&manager&&<button className="avatar"  onClick={()=>open('Settings')} title="Reception settings">RE</button>}</nav></header>
- <main><div className="hospitalName">{s.hospital}<span>{s.role}</span></div><div className="line title"><h1>{clinical?'Doctor console':view==='Queue'?'Patient queue':view==='History'?'Visit history':'WhatsApp updates'}</h1>{s.demo&&!clinical&&<button className="demo" onClick={()=>open('Demo mode')}>Demo mode</button>}<span className="spacer"/> {clinical?<small className="green"><span className="dot"/>Sync every 5s</small>:<button className="primary" onClick={()=>open('Add patient')}><Plus/>Add patient</button>}</div>
+ <main><div className="hospitalName">{s.hospital}<span>{s.role}</span><a className="staffExit" target="_top" href={signOut}>Sign out</a></div><div className="line title"><h1>{clinical?'Doctor console':view==='Queue'?'Patient queue':view==='History'?'Visit history':'WhatsApp updates'}</h1>{s.demo&&!clinical&&<button className="demo" onClick={()=>open('Demo mode')}>Demo mode</button>}<span className="spacer"/> {clinical?<small className="green"><span className="dot"/>Sync every 5s</small>:<button className="primary" onClick={()=>open('Add patient')}><Plus/>Add patient</button>}</div>
  {!clinical&&<div className="roster"><small>{s.docs.length} of {s.limit} doctor slots used{!canAdd?' · Limit reached':''}</small><button className="outline" disabled={busy||!canAdd} onClick={()=>open('Add doctor')}><Plus/>Add doctor</button></div>}
  <div className="line doctor"><Stethoscope/><select aria-label="Select doctor" value={idx} onChange={e=>home(+e.target.value)}>{s.docs.map((x,j)=><option value={j} key={j}>{x.name} · {roomLabel(x)}</option>)}</select><ChevronsUpDown/>{!clinical&&manager&&<button className="square" onClick={()=>open('Settings')} aria-label="Doctor settings"><Settings2/></button>}<span className="spacer"/><small><Timer/>{d.minutes} min per visit</small>{!d.pause&&<button className="outline" disabled={busy} onClick={()=>run('break',{duration:10})}>10 min break</button>}{!d.pause&&<div className="breakPicker"><select aria-label="Take a doctor break" value="" disabled={busy} onChange={e=>run('break',{duration:Number(e.target.value)})}><option disabled value="">Break length</option>{breaks.map(m=><option key={m} value={m}>{m} min</option>)}</select><ChevronsUpDown/></div>}<button className="outline" onClick={()=>run(d.pause?'resume':'pause')} disabled={busy}>{d.pause?<Play/>:<Pause/>}{d.pause?'Resume now':'Pause queue'}</button></div>
  {error&&!modal&&<p className="warn">{error}</p>}

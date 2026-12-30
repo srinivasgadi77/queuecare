@@ -50,3 +50,4 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
 .visit .alertBox li+li{margin-top:6px}
 .visit .alertBox p{margin:6px 0}
 .visit .soundStart{margin-top:14px}
+.hospitalName .staffExit{margin-left:auto;font-size:14px;letter-spacing:0;font-weight:500;text-decoration:underline;color:#146862}

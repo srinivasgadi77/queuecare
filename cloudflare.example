@@ -1,0 +1,4 @@
+STAFF_EMAIL=owner@example.invalid
+ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+ACCESS_AUD=replace-with-access-application-aud
+D1_ID=replace-with-database-uuid

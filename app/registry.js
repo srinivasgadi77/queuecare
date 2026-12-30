@@ -65,6 +65,11 @@ export function edit(r,b,now,s,owner){
  const str=(v,max=64)=>String(v||'').trim().slice(0,max)
  function num(v,max,min=0){const n=Number(v);check(Number.isInteger(n)&&n>=min&&n<=max,'Check numeric values');return n}
  let h=r.hospitals.find(x=>x.id===b.id),event
+ function loginEmail(value){
+ const email=String(value??'').trim().toLowerCase()
+ check(email.length<=200&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email!==owner.toLowerCase(),'Use a valid email other than the owner account')
+ return email
+ }
  const name=str(b.name),area=str(b.area)
  if(b.action==='create'||b.action==='edit'){
  check(name,'Enter the hospital name')
@@ -77,6 +82,11 @@ export function edit(r,b,now,s,owner){
  if(b.action==='create'){
  check(!h,'Invalid hospital')
  h={id:r.next++,enabled:true,members:[],plan:'Trial',rate:0,due:new Date(now+19800000+86400000*r.trial).toISOString().slice(0,10)}
+ if(String(b.managerEmail??'').trim()){
+ const email=loginEmail(b.managerEmail)
+ h.members.push({email,role:'Manager',doc:null})
+ r.events.unshift({at:now,action:'Granted Manager access to '+email,hospital:name})
+ }
  r.hospitals.push(h);event='Added hospital'
  }else event='Updated hospital details'
  Object.assign(h,{name,area,supervisor,phone,limit})
@@ -94,8 +104,7 @@ export function edit(r,b,now,s,owner){
  Object.assign(h,{plan:b.plan,due,rate:num(b.rate,10000000,b.plan==='Paid'?1:0)})
  event='Changed subscription to '+h.plan
  }else if(b.action==='grant'){
- const email=str(b.email,200).toLowerCase()
- check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email!==owner.toLowerCase(),'Use a valid email other than the owner account')
+ const email=loginEmail(b.email)
  check(['Doctor','Manager','Reception'].includes(b.role),'Choose a role')
  check(!h.members.some(m=>m.email===email),'This person already has access. Revoke their role before replacing it.')
  check(h.enabled,'Reactivate this hospital first')

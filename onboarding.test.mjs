@@ -112,3 +112,21 @@ assert.ok(!JSON.stringify(pushes).includes(v.patientName))
 assert.match(pushes[1].body,/Room # 101 · Floor 1/)
 assert.equal((await visit()).state,'called')
 console.log('Call notification after reminder passed')
+const extra={action:'create',...record,name:'Second',managerEmail:'  MANAGER2@example.invalid ',rev:r.rev}
+await call(admin,'owner',{...extra,managerEmail:'owner@example.invalid'},400)
+await call(admin,'owner',{...extra,managerEmail:'invalid'},400)
+r=await call(admin,'owner',extra)
+const second=r.hospitals.at(-1)
+assert.equal(second.members.length,1)
+assert.equal(second.members[0].email,'manager2@example.invalid')
+async function roleAt(user,hospital){
+ const headers={'oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'}
+ const result=await desk.GET(new Request('https://example.invalid/api?hospital='+hospital,{headers}))
+ return result.ok?(await result.json()).role:result.status
+}
+assert.equal(await roleAt('manager2',second.id),'Manager')
+assert.equal(await roleAt('manager2',3),403)
+assert.equal(await roleAt('reception',second.id),403)
+r=await call(admin,'owner',{action:'revoke',id:second.id,email:second.members[0].email,rev:r.rev})
+assert.equal(await roleAt('manager2',second.id),403)
+console.log('Manager provisioning, wrong hospital and immediate revocation passed')
