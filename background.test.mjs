@@ -29,3 +29,16 @@ listeners.notificationclick({notification:{data:{key:'demo'},close(){}},waitUnti
 await clicked
 assert.ok(focused)
 assert.equal(messages,7)
+for(const visible of [true,false]){
+ self.clients.matchAll=async()=>[
+  {url:'https://example.invalid/visit#demo',visibilityState:visible?'visible':'hidden',postMessage:()=>messages++},
+  {url:'https://example.invalid/visit#other',visibilityState:'visible',postMessage:()=>wrong++}
+ ]
+ let event
+ listeners.push({data:{json:()=>({key:'demo',called:true})},waitUntil:p=>event=p})
+ await event
+ assert.equal(shown.silent,visible)
+ assert.equal(shown.renotify,!visible)
+ assert.equal(wrong,0)
+}
+console.log('Visible patient gets speech without a notification tone, hidden patient keeps phone alerts')

@@ -22,8 +22,8 @@ try{
  check(null,false,'Call next patient')
  check({...patient,token:'A-00'},true,'Call next patient')
  const page=renderToStaticMarkup(createElement(Alerts,{visit:{state:'waiting',minutes:10}}))
- assert.match(page,/Queue alerts/)
- assert.match(page,/Enable sound/)
+ assert.match(page,/Lock-screen alerts/)
+ assert.doesNotMatch(page,/visit-chime|Enable sound|<audio/)
  assert.match(page,/Enable phone alerts/)
  console.log('Call shortcuts, confirmation paths and alert rendering passed')
 }finally{unlinkSync(file)}

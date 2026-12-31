@@ -1,6 +1,6 @@
 # MyTurn
 
-Source snapshot from release d1e0f3c. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release 616a4c6. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 ## Application map
 

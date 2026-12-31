@@ -9,11 +9,16 @@ async function matching(key){
 }
 self.addEventListener('push',event=>{
  const {title,body,key,at,reminder,called,test}=event.data.json()
- const audible=!!(reminder||called||test)
+ event.waitUntil((async()=>{
+ const windows=test?[]:await matching(key).catch(()=>[])
+ const visible=windows.some(client=>client.visibilityState==='visible')
+ const audible=!!(test||(!visible&&(reminder||called)))
+ for(const client of windows){
+  try{client.postMessage({type:'queue-updated',key})}catch{}
+ }
  const vibration=audible&&/Android/i.test(self.navigator?.userAgent||'')?{vibrate:called?[250,120,250]:[180]}:{}
- const display=self.registration.showNotification(title,{body,tag:test?'queuecare-test':key,silent:!audible,renotify:audible,...vibration,data:{key},timestamp:at})
- const refresh=test?null:matching(key).then(list=>list.forEach(c=>c.postMessage({type:'queue-updated',key}))).catch(()=>{})
- event.waitUntil(Promise.all([display,refresh]))
+ await self.registration.showNotification(title,{body,tag:test?'queuecare-test':key,silent:!audible,renotify:audible,...vibration,data:{key},timestamp:at})
+ })())
 })
 self.addEventListener('notificationclick',event=>{
  const key=event.notification.data.key

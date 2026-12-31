@@ -26,7 +26,6 @@ export default function Visit(){
   setLanguage(value)
   try{sessionStorage.setItem('visitVoice:'+location.hash,value)}catch{}
  }
- const [soundSlot,setSoundSlot]=useState(null)
  const [x,set]=useState(),[old,O]=useState(),[offline,F]=useState(false),[mode,M]=useState(''),[duration,D]=useState(20),[busy,B]=useState(false),[msg,H]=useState('')
  const changing=useRef(false),version=useRef(0),cancelled=useRef(false)
  useEffect(()=>{
@@ -72,8 +71,7 @@ export default function Visit(){
  {x.minutes!==null?<><div className="line eta"><Clock3/>{x.minutes?'About '+x.minutes+' min':'Ready to be called'}</div><div className="line split">Estimated turn <b>{time(x.turn)}</b></div><div className="line split">{x.here?'Check-in':'Arrive by'} <b>{x.here?'Confirmed':x.arrival===x.now?'Check in now':time(x.arrival)}</b></div></>:!x.until&&<p>{summary(x)}</p>}</div>
  </div>
  </>}
- <div ref={setSoundSlot}/>
- {x&&!x.completed&&!x.cancelled&&<Alerts voice={!!language} soundSlot={soundSlot} request={request} visit={offline?null:x}/>}
+ {x&&!x.completed&&!x.cancelled&&<Alerts request={request} visit={offline?null:x}/>}
  {x&&!x.completed&&!x.cancelled&&!offline&&<><div className="panel pad">
  {x.expected&&<button className="primary full" disabled={busy} onClick={()=>update('arrive')}>I’ve arrived · Rejoin at back</button>}
  {!x.current&&<div className="manage">

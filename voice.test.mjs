@@ -88,3 +88,24 @@ receiveVisit(repeated)
 receiveVisit({...repeated,recalls:2},true,'en')
 assert.deepEqual(spoken,['next','called-0','called-1','called-2'])
 console.log('Phone calls, recall, visibility, mute and duplicate handling passed')
+import {callAudio} from './app/visit/phone-call.js'
+let playedVoice=0,blockedVoice=0,completeVoice=0
+const context=callAudio({AudioContext:class{
+ state='suspended'
+ async resume(){this.state='running'}
+ async decodeAudioData(bytes){assert(bytes.byteLength>5000);return bytes}
+ createBufferSource(){return {connect(){},start(){playedVoice++;this.onended()},stop(){},disconnect(){}}}
+ async close(){}
+}})
+const clip=recording(calledVisit,'both')
+await context.fallback(clip,assert.fail,()=>blockedVoice++)
+assert.equal(blockedVoice,1)
+context.unlock()
+await context.fallback(clip,()=>completeVoice++,assert.fail)
+assert.equal(completeVoice,1)
+const pending=context.fallback(clip,assert.fail,assert.fail)
+context.stop()
+await pending
+assert.equal(playedVoice,1)
+context.close()
+console.log('Backup speech and stale call cancellation passed')

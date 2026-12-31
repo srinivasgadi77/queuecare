@@ -1,6 +1,5 @@
 "use client"
 import {useEffect,useState} from 'react'
-import Chime from './chime'
 import {Bell,Share} from 'lucide-react'
 const timeout=(promise,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),ms))])
 function appleTab(){
@@ -10,9 +9,9 @@ function bytes(s){
  const raw=atob(s.replaceAll('-','+').replaceAll('_','/')+'='.repeat((4-s.length%4)%4))
  return Uint8Array.from(raw,c=>c.charCodeAt(0))
 }
-export default function Alerts({voice,request,visit,soundSlot}){
+export default function Alerts({request,visit}){
  const [android,setAndroid]=useState(false),[access,setAccess]=useState('')
- const [apple,setApple]=useState(false),[enabled,A]=useState(false),[busy,B]=useState(false),[hint,H]=useState(''),[supported,S]=useState(false)
+ const [apple,setApple]=useState(false),[enabled,A]=useState(false),[busy,B]=useState(false),[hint,H]=useState('')
 
  useEffect(()=>{
  let alive=true
@@ -22,7 +21,6 @@ export default function Alerts({voice,request,visit,soundSlot}){
  function sync(){
  const permission=available?Notification.permission:'unavailable'
  setAccess(permission)
- S(available&&permission!=='denied')
  if(permission!=='granted')A(false)
  if(permission==='granted')H(previous=>previous.startsWith('Phone alerts are blocked')?'':previous)
  }
@@ -53,7 +51,6 @@ export default function Alerts({voice,request,visit,soundSlot}){
  if(!('PushManager' in window)||!('Notification' in window)||!navigator.serviceWorker){H('Push is unavailable here. Open in a supported browser or keep this page open for live updates.');return}
  const permission=Notification.permission==='default'?await timeout(Notification.requestPermission(),30000):Notification.permission
  setAccess(permission)
- S(permission!=='denied')
  if(permission!=='granted'){H(permission==='denied'?'Phone alerts are blocked. Allow notifications in your browser or device settings.':'Tap Enable phone alerts and choose Allow to finish setup.');return}
  H('Connecting this device…')
  await timeout(navigator.serviceWorker.register('/alerts.js',{updateViaCache:'none'}))
@@ -87,9 +84,7 @@ export default function Alerts({voice,request,visit,soundSlot}){
  }catch{H('Test failed. Check your network and notification permission.')}
  finally{B(false)}
  }
- const combine=supported&&!enabled&&!busy&&visit?toggle:null
- return <Chime voice={voice} phoneEnabled={enabled} soundSlot={soundSlot} visit={visit} combine={combine}>
- <div className="alertBox">
+ return <div className="alertBox">
  <div className="line"><Bell size={17}/><b>Lock-screen alerts</b><span className="spacer"/><small>{busy?'Checking…':enabled?'Connected':access==='denied'?'Blocked':'Off'}</small></div>
  {apple?<div className="steps"><p>For alerts in other apps or while locked, open this visit in Safari.</p>
  <ol><li>Tap <Share size={15}/> <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> if shown and tap <b>Add</b>.</li><li>Open the new <b>MyTurn</b> icon, enable phone alerts and tap <b>Allow</b>.</li></ol>
@@ -99,5 +94,5 @@ export default function Alerts({voice,request,visit,soundSlot}){
  {enabled&&<button className="primary full" disabled={busy} onClick={test}>Test in 8 seconds</button>}
  {!(android&&['denied','unavailable'].includes(access))&&<button className="outline full" disabled={busy||!visit} onClick={toggle}>{enabled?'Turn off phone alerts':'Enable phone alerts'}</button>}
  </>}
- </div></Chime>
+ </div>
 }
