@@ -15,7 +15,17 @@ async function request(action,sub,duration){
  return res.json()
 }
 export default function Visit(){
- const [language,select]=useState('')
+ const [language,setLanguage]=useState('both')
+ useEffect(()=>{
+  try{
+   const saved=sessionStorage.getItem('visitVoice:'+location.hash)
+   if(['en','te','both',''].includes(saved))setLanguage(saved)
+  }catch{}
+ },[])
+ function select(value){
+  setLanguage(value)
+  try{sessionStorage.setItem('visitVoice:'+location.hash,value)}catch{}
+ }
  const [soundSlot,setSoundSlot]=useState(null)
  const [x,set]=useState(),[old,O]=useState(),[offline,F]=useState(false),[mode,M]=useState(''),[duration,D]=useState(20),[busy,B]=useState(false),[msg,H]=useState('')
  const changing=useRef(false),version=useRef(0),cancelled=useRef(false)
@@ -71,7 +81,7 @@ export default function Visit(){
  {mode&&<button className="full" disabled={busy} onClick={()=>M('')}>Keep my visit unchanged</button>}
  </div>}
  {busy&&<p>Updating…</p>}{msg&&<p role="status">{msg}</p>}
- <p>Keep this page open for updates every 5 seconds.</p>
+ <p>Keep this page visible for live updates and voice calls. For lock-screen notifications, enable phone alerts.</p>
  </div>
  <p className="foot">Anyone with this link can manage this visit. Keep it private. After consultation, use this link for feedback within 24 hours of issue.</p></>}</main>
 }

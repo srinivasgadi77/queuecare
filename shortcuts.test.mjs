@@ -27,3 +27,16 @@ try{
  assert.match(page,/Enable phone alerts/)
  console.log('Call shortcuts, confirmation paths and alert rendering passed')
 }finally{unlinkSync(file)}
+const recallOutput=await build({stdin:{contents:"export {default as Recall} from './app/recall.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
+writeFileSync('./.check-recall.mjs',recallOutput.outputFiles[0].text)
+try{
+ const {Recall}=await import('./.check-recall.mjs')
+ const calls=[]
+ const props={d:{current:{token:'A-19'}},run:(...a)=>calls.push(a),now:Date.now()}
+ const html=renderToStaticMarkup(createElement(Recall,props))
+ assert.match(html,/patient’s phone/)
+ assert.doesNotMatch(html,/<audio|Mute here|Stop speaker/)
+ Recall(props).props.children[0].props.children.props.onClick()
+ assert.deepEqual(calls,[['recall',{token:'A-19'}]])
+ console.log('Staff sends only a patient call, with no local audio player')
+}finally{unlinkSync('./.check-recall.mjs')}

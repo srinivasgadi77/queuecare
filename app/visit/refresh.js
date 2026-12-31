@@ -14,7 +14,7 @@ export function watchVisit(read,apply,fail,paused){
  if(!value){closed=true;return}
  }
  }catch{if(!closed&&sequence===current&&!paused())fail()}
- finally{if(!closed&&sequence===current)timer=setTimeout(tick,5000)}
+ finally{if(!closed&&sequence===current)timer=setTimeout(tick,document.visibilityState==='visible'?2000:5000)}
  }
  function wake(){
  if(document.visibilityState==='hidden'||closed)return

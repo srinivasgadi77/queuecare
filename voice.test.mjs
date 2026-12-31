@@ -65,3 +65,26 @@ for(const lang of ['te','both']){
 }
 assert.equal(plays,3)
 console.log('Telugu and both languages without device voices passed')
+import {shouldSpeak,phoneEvent} from './app/visit/phone-call.js'
+const phoneSeen=new Set(),spoken=[]
+function receiveVisit(visit,visible=true,language='both'){
+ if(!shouldSpeak(visit,visible,language,phoneSeen))return
+ phoneSeen.add(phoneEvent(visit))
+ playRecording(audio,visit,assert.fail,()=>spoken.push(phoneEvent(visit)),language)
+ audio.onended()
+}
+receiveVisit(waiting)
+receiveVisit(sample)
+receiveVisit(sample)
+const calledVisit={...sample,state:'called',position:null,recalls:0}
+receiveVisit(calledVisit)
+receiveVisit(calledVisit)
+const repeated={...calledVisit,recalls:1}
+receiveVisit(repeated,false)
+receiveVisit(repeated,true,'')
+assert.deepEqual(spoken,['next','called-0'])
+receiveVisit(repeated,true,'te')
+receiveVisit(repeated)
+receiveVisit({...repeated,recalls:2},true,'en')
+assert.deepEqual(spoken,['next','called-0','called-1','called-2'])
+console.log('Phone calls, recall, visibility, mute and duplicate handling passed')
