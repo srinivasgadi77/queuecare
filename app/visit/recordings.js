@@ -44,13 +44,13 @@ export function recording(x,language='en'){
 }
 
 // Play a single local stream in the original tap gesture, even in QR web views.
-export function playRecording(media,x,fail,finish,language='en'){
- let url,closed=false,timer
+export function playRecording(media,x,fail,finish,language='en',started=()=>{}){
+ let url,closed=false,timer,began=false
  function stop(){
   if(closed)return
   closed=true
   clearTimeout(timer)
-  media.onended=media.onerror=null
+  media.onended=media.onerror=media.ontimeupdate=null
   media.pause()
   media.removeAttribute('src')
   if(url)URL.revokeObjectURL(url)
@@ -62,9 +62,16 @@ export function playRecording(media,x,fail,finish,language='en'){
  }
  try{
   url=URL.createObjectURL(recording(x,language))
+  media.ontimeupdate=()=>{
+   if(closed||began||!(media.currentTime>0))return
+   began=true
+   clearTimeout(timer)
+   timer=setTimeout(failed,60000)
+   started()
+  }
   media.onended=()=>{if(!closed){stop();finish()}}
   media.onerror=failed
-  timer=setTimeout(failed,60000)
+  timer=setTimeout(failed,2500)
   media.src=url
   media.play()?.catch(failed)
  }catch{failed()}

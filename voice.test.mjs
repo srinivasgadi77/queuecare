@@ -109,3 +109,29 @@ await pending
 assert.equal(playedVoice,1)
 context.close()
 console.log('Backup speech and stale call cancellation passed')
+const stalledMedia={play(){return Promise.resolve()},currentTime:0,pause(){},removeAttribute(){}}
+let reported=0,starts=0
+playRecording(stalledMedia,calledVisit,()=>reported++,assert.fail,'te',()=>starts++)
+stalledMedia.ontimeupdate()
+assert.equal(starts,0)
+await new Promise(resolve=>setTimeout(resolve,2600))
+assert.equal(reported,1)
+const cancelSound=playRecording(stalledMedia,calledVisit,assert.fail,assert.fail,'both',()=>starts++)
+stalledMedia.currentTime=.1
+stalledMedia.ontimeupdate()
+stalledMedia.ontimeupdate()
+assert.equal(starts,1)
+cancelSound()
+let unlocked=0
+const suspended=callAudio({AudioContext:class{
+ state='suspended'
+ async resume(){if(++unlocked===2)this.state='running'}
+ async decodeAudioData(){return {}}
+ async close(){}
+ createBufferSource(){return {connect(){},start(){this.onended()},stop(){},disconnect(){}}}
+}})
+suspended.unlock()
+await suspended.fallback(clip,()=>completeVoice++,assert.fail)
+assert.equal(completeVoice,2)
+suspended.close()
+console.log('Stalled playback, actual audio progress and suspended context recovery passed')

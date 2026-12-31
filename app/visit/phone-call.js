@@ -11,7 +11,7 @@ export function shouldSpeak(visit,visible,language,seen){
 
 // Keep a second speech path ready for phones that reject a later media.play().
 export function callAudio(host){
- let context,source,serial=0
+ let context,source,serial=0,timer
  function unlock(){
   try{
    const Engine=host.AudioContext||host.webkitAudioContext
@@ -21,21 +21,34 @@ export function callAudio(host){
   }catch{}
  }
  function stop(){
+  clearTimeout(timer)
   serial++
   if(source){source.onended=null;try{source.stop()}catch{};source.disconnect();source=null}
  }
- async function fallback(blob,done,failed){
+ async function fallback(blob,done,failed,started=()=>{}){
   const version=++serial
   try{
-   if(context?.state!=='running')throw Error()
+   if(!context)throw Error()
+   timer=setTimeout(()=>{if(version===serial){stop();failed()}},2500)
+   if(context.state!=='running')await context.resume()
+   if(version!==serial)return
+   if(context.state!=='running')throw Error()
    const buffer=await context.decodeAudioData(await blob.arrayBuffer())
    if(version!==serial)return
    source=context.createBufferSource()
    source.buffer=buffer
    source.connect(context.destination)
    source.onended=()=>{if(version===serial){stop();done()}}
+   const clock=context.currentTime
    source.start()
-  }catch{if(version===serial)failed()}
+   if(version!==serial)return
+   clearTimeout(timer)
+   timer=setTimeout(()=>{
+    if(version!==serial)return
+    if(context.state!=='running'||context.currentTime<=clock){stop();failed();return}
+    started()
+   },350)
+  }catch{if(version===serial){stop();failed()}}
  }
- return {unlock,stop,fallback,close(){stop();context?.close().catch(()=>{});context=null}}
+ return {unlock,stop,fallback,ready:()=>context?.state==='running',close(){stop();context?.close().catch(()=>{});context=null}}
 }
