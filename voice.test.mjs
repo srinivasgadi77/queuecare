@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import {spokenVisit,speakVisit} from './app/visit/readout.js'
+import {alertFor} from './app/reminder.js'
+const x={state:'waiting',position:2,minutes:10,token:'B-04',room:'Room # 101 · Floor 1'}
+const calls=[],errors=[],seen=new Set()
+let done=0
+globalThis.window={SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis:{
+ getVoices:()=>[{lang:'en-IN'},{lang:'te-IN'}],speak:u=>calls.push(u),cancel:()=>{}
+}}
+const read=()=>speakVisit(x,'both',e=>errors.push(e),()=>done++)
+assert.match(spokenVisit(x,'en'),/10 minutes/)
+assert.match(spokenVisit(x,'te'),/10 నిమిషాలు/)
+for(const state of ['paused','held','break'])assert.doesNotMatch(spokenVisit({...x,state},'en'),/your turn/)
+function update(){
+ const stage=alertFor(x,seen)
+ if(stage){seen.add(stage);read();calls.at(-1).onend()}
+}
+update();x.position=1;update();update()
+assert.equal(calls.length,2)
+assert.match(calls[0].text,/next/)
+assert.match(calls[1].text,/తర్వాత/)
+x.state='called';x.position=null;update();update()
+assert.equal(done,2)
+assert.deepEqual(calls.map(u=>u.lang),['en-IN','te-IN','en-IN','te-IN'])
+assert.match(calls[2].text,/Room 101, Floor 1/)
+assert.match(calls[3].text,/రూమ్ నంబర్ 101/)
+window.speechSynthesis.getVoices=()=>[{lang:'en-US'}]
+read()
+assert.equal(calls.length,4)
+assert.match(errors[0],/Telugu/)
+console.log('Bilingual patient announcements, duplicate suppression and unavailable voice checks passed')
+const {recording,parts,playRecording}=await import('./app/visit/recordings.js')
+const waiting={...x,state:'waiting',position:24,minutes:125}
+assert.deepEqual(parts(waiting),['token','B','0','4','position',20,4,'wait',1,'hundred',20,5,'minutes'])
+assert.deepEqual(parts(x),['token','B','0','4','called','room','1','0','1','floor','1'])
+for(const visit of [x,waiting,{...waiting,position:1},...['break','paused','held'].map(state=>({...x,state}))]){
+ const blob=recording(visit)
+ assert(blob.size>5000)
+ assert.equal(blob.type,'audio/mpeg')
+}
+delete window.speechSynthesis
+let plays=0,finished=false
+const audio={play(){plays++;return Promise.resolve()},pause(){},removeAttribute(){}}
+speakVisit(x,'en',()=>playRecording(audio,x,assert.fail,()=>{finished=true}),assert.fail)
+assert.equal(plays,1)
+audio.onended()
+assert(finished)
+assert.equal(audio.onerror,null)
+console.log('English playback without speech synthesis passed')
+const sample={state:'waiting',position:1,minutes:5,token:'A-19',room:'Room # 506 · Floor 2'}
+assert.deepEqual(parts(sample,true),['token','A',19,'next'])
+assert.deepEqual(parts({...sample,state:'called'},true),['token','A',19,'called','floor2','room','5','0','6','go'])
+for(const item of [sample,{...sample,state:'called'},waiting,{...waiting,minutes:1},{...waiting,position:100,minutes:18000},...['break','paused','held'].map(state=>({...sample,state}))]){
+ const bytes=async lang=>Buffer.from(await recording(item,lang).arrayBuffer())
+ const te=await bytes('te'),en=await bytes('en')
+ assert(te.length>4000&&!te.equals(en))
+ assert.deepEqual(await bytes('both'),Buffer.concat([en,te]))
+}
+for(const lang of ['te','both']){
+ finished=false
+ playRecording(audio,sample,assert.fail,()=>{finished=true},lang)
+ assert(audio.src.startsWith('blob:'))
+ audio.onended()
+ assert(finished)
+}
+assert.equal(plays,3)
+console.log('Telugu and both languages without device voices passed')

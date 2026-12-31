@@ -8,7 +8,7 @@ export function Ticket({p,d}){
  const [copy,set]=useState('Copy link')
  return <div className="ticket"><h1>{p.token}</h1><p><strong>Doctor : {d.name}</strong><br/>{roomLabel(d)}</p>
  <QRCodeSVG value={url} size={232} level="M" marginSize={3}/>
- <p>Scan with your camera to track this visit.</p><small>Share only with this patient. No sign-in needed. The link closes at the end of the visit or after 24 hours.</small>
+ <p>Scan with your camera to track this visit.</p><small>Share only with this patient. No sign-in needed. The link supports feedback after consultation and expires in 24 hours.</small>
  <a className="primary full" href={url} target="_blank" rel="noreferrer"><ExternalLink/>Open patient view</a>
  <button className="full" onClick={async()=>{try{await navigator.clipboard.writeText(url);set('Link copied')}catch{set('Select the link below')}}}><Copy/>{copy}</button>{copy.startsWith('Select')&&<input readOnly value={url} onFocus={e=>e.target.select()}/>}</div>
 }

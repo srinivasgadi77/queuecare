@@ -1,8 +1,11 @@
 "use client"
 import {useEffect,useRef,useState} from 'react'
-import {Activity,Clock3,CheckCircle2,MapPin} from 'lucide-react'
+import PatientHeader from '../patient-header'
+import {Clock3,CheckCircle2,MapPin} from 'lucide-react'
 import {lateOptions,summary,time} from '../model'
 import {watchVisit} from './refresh'
+import Feedback from './feedback'
+import Voice from './voice'
 import Alerts from './alerts'
 async function request(action,sub,duration){
  const key=location.hash.slice(1)
@@ -12,6 +15,7 @@ async function request(action,sub,duration){
  return res.json()
 }
 export default function Visit(){
+ const [language,select]=useState('')
  const [soundSlot,setSoundSlot]=useState(null)
  const [x,set]=useState(),[old,O]=useState(),[offline,F]=useState(false),[mode,M]=useState(''),[duration,D]=useState(20),[busy,B]=useState(false),[msg,H]=useState('')
  const changing=useRef(false),version=useRef(0),cancelled=useRef(false)
@@ -24,7 +28,7 @@ export default function Visit(){
  },({v,value:y})=>{
  if(v!==version.current)return
  F(false);set(y)
- if(!y){cancelled.current=true;return}
+ if(!y||y.completed){cancelled.current=true;return}
  if(prev&&summary(prev)!==summary(y)){
  O(prev.position!==y.position?prev.position:null)
  if(document.visibilityState==='visible'&&navigator.vibrate)navigator.vibrate(150)
@@ -46,10 +50,10 @@ export default function Visit(){
  }catch(e){H(e.message==='409'?'The queue changed. Check your current status and try again.':'Could not confirm the change. Check your status or contact reception.');M('')}
  finally{B(false);changing.current=false}
  }
- return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><div className="line brand"><i><Activity/></i>MyTurn</div>
- {x?.hospital&&<div className="hospitalName">{x.hospital}</div>}
- {x&&!x.cancelled&&!offline&&<section><div><div className="ticketIdentity"><div><label>YOUR TOKEN</label><h1>{x.token}</h1></div>{x.patientName&&<div><label>PATIENT</label><strong>{x.patientName}</strong></div>}</div><h2>Doctor : {x.doctor}</h2><div className="visitRoom"><MapPin size={18} aria-hidden="true"/>{x.room}</div></div></section>}
- {offline?<p className="warn">Connection interrupted. Retrying… Please check with reception.</p>:x===undefined?<p>Checking your visit…</p>:x?.cancelled?<div className="panel pad"><h2>Visit cancelled</h2><p>Your token has been removed. Contact reception if you need a new visit.</p></div>:!x?<div className="panel pad"><h2>Visit link closed</h2><p>This visit has ended, or the link is invalid or expired. Please ask reception for assistance.</p></div>:<>
+ return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><PatientHeader hospital={x?.hospital}/>
+ {x&&!x.completed&&!x.cancelled&&!offline&&<section><div><div className="ticketIdentity"><div><label>YOUR TOKEN</label><h1>{x.token}</h1></div>{x.patientName&&<div><label>PATIENT</label><strong>{x.patientName}</strong></div>}</div><h2>Doctor : {x.doctor}</h2><div className="visitRoom"><MapPin size={18} aria-hidden="true"/>{x.room}</div></div></section>}
+ {x&&!x.completed&&!x.cancelled&&<Voice visit={offline?null:x} language={language} select={select}/>}
+ {offline?<p className="warn">Connection interrupted. Retrying… Please check with reception.</p>:x===undefined?<p>Checking your visit…</p>:x?.completed?<Feedback visit={x} request={request}/>:x?.cancelled?<div className="panel pad"><h2>Visit cancelled</h2><p>Your token has been removed. Contact reception if you need a new visit.</p></div>:!x?<div className="panel pad"><h2>Visit link closed</h2><p>This visit has ended, or the link is invalid or expired. Please ask reception for assistance.</p></div>:<>
  <div className="panel pad"><div className="line"><small className="green"><span className="dot"/>Updated {time(x.now)} IST</small><span className="spacer"/>{x.here&&<small><CheckCircle2/>Arrived</small>}</div>
  <div role="status" aria-live="polite"><h2>{x.state==='waiting'?(x.position===1?'You’re next':'Position '+x.position):x.state==='break'?'Doctor on break':x.state==='paused'?'Queue paused':x.state==='held'?'On hold':'Your turn'}</h2>
  {x.until&&<p className="steps">Resumes at <b>{time(x.until)} IST</b>. {x.position?'Your position is '+x.position+'. The wait includes the break.':'Your visit stays active.'}</p>}
@@ -59,8 +63,8 @@ export default function Visit(){
  </div>
  </>}
  <div ref={setSoundSlot}/>
- {x&&!x.cancelled&&<Alerts soundSlot={soundSlot} request={request} visit={offline?null:x}/>}
- {x&&!x.cancelled&&!offline&&<><div className="panel pad">
+ {x&&!x.completed&&!x.cancelled&&<Alerts voice={!!language} soundSlot={soundSlot} request={request} visit={offline?null:x}/>}
+ {x&&!x.completed&&!x.cancelled&&!offline&&<><div className="panel pad">
  {x.expected&&<button className="primary full" disabled={busy} onClick={()=>update('arrive')}>I’ve arrived · Rejoin at back</button>}
  {!x.current&&<div className="manage">
  {mode==='cancel'?<><b>Cancel this visit?</b><p>This removes token {x.token} and closes your link. You’ll need a new token to return.</p><button disabled={busy} className="danger full" onClick={()=>update('cancel')}>Yes, cancel visit</button></>:mode==='late'&&x.position?<><b>How late will you be?</b><div className="quickTimes">{lateOptions.map(m=><button type="button" key={m} disabled={busy} aria-pressed={duration===m} onClick={()=>D(m)}>{m} min</button>)}</div><p>We’ll expect you around {time(x.now+duration*60000)} IST. Others will move ahead. You’ll stay on hold until you check in and rejoin at the back.</p><button className="primary full" disabled={busy} onClick={()=>update('late')}>Confirm {duration} min delay</button></>:<div className="line tools">{x.position&&<button className="outline" disabled={busy} onClick={()=>{M('late');H('')}}>I’m running late</button>}<button className="warn outline" disabled={busy} onClick={()=>{M('cancel');H('')}}>Cancel visit</button></div>}
@@ -69,5 +73,5 @@ export default function Visit(){
  {busy&&<p>Updating…</p>}{msg&&<p role="status">{msg}</p>}
  <p>Keep this page open for updates every 5 seconds.</p>
  </div>
- <p className="foot">Anyone with this link can manage this visit. Keep it private. It closes when the visit ends or after 24 hours.</p></>}</main>
+ <p className="foot">Anyone with this link can manage this visit. Keep it private. After consultation, use this link for feedback within 24 hours of issue.</p></>}</main>
 }

@@ -50,3 +50,58 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
 .visit .alertBox li+li{margin-top:6px}
 .visit .alertBox p{margin:6px 0}
 .visit .soundStart{margin-top:14px}
+.hospitalName .staffExit{margin-left:auto;font-size:14px;letter-spacing:0;font-weight:500;text-decoration:underline;color:#146862}
+
+.register h1{font-size:28px;margin:0 0 12px}
+.register label,.review label{display:block;text-align:left;font-size:15px;font-weight:600;margin:20px 0 12px}
+.register input,.review textarea{display:block;border:1px solid #bbcdcf;border-radius:10px;padding:13px;font:16px Arial,sans-serif;margin:7px 0;width:100%;color:#193540;background:white}
+.register small,.review small{line-height:1.5;display:block}
+.register .primary,.review .primary{margin-top:18px}
+.register .docPick{width:100%;border:1px solid #d1dfe1;margin:8px 0;padding:14px;text-align:left;justify-content:space-between;font-size:17px;overflow-wrap:anywhere}
+.register .docPick[aria-pressed=true]{border-color:#008077;background:#e8faf5;color:#006457}
+.docPick small{font-size:14px;margin-top:4px;font-weight:400}
+.review{text-align:center}
+.review .ratings{display:flex;justify-content:center;gap:4px;margin-bottom:9px}
+.ratings button{padding:7px}
+.ratings button svg{max-width:32px;max-height:32px;width:7vw;height:7vw}
+.poster .ticket .line{justify-content:center;margin-top:12px}
+.poster a{color:#006a60}
+.poster a.primary{color:white}
+.tv{background:#072c34;color:#f6fffc;min-height:100dvh;padding:3vh 4vw;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.tvTop,.tvHeading,.tvControls{display:flex;align-items:center;gap:1vw}
+.tvTop{font-size:2.1vw}
+.tvTop strong{font-size:2.8vw;max-width:72%;overflow-wrap:anywhere}
+.tvHeading{color:#88ecd5;font-size:max(14px,1.3vw);margin:2vh 0;justify-content:flex-start}
+.tvHeading span:last-child:not(.dot){margin-left:auto}
+.tvRow{display:grid;grid-template-columns:40% 25% 20% 15%;align-items:center;text-align:center;min-height:11.8vh;background:#103f47;margin-bottom:1vh;border-radius:1vw;font-size:2.5vw;padding:1vh 0;overflow-wrap:anywhere}
+.tvRow>div:first-child{text-align:left;padding-left:2vw}
+.tvRow div div{font-size:1.55vw;color:#c1dedf;margin-top:.4vh}
+.tvRow strong{color:#70f5cb;font-size:3.65vw}
+.tvRow .tvPause{font-size:1.8vw;color:#ffd082}
+.tvLabels{background:none;color:#bad6da;font-size:1.5vw;min-height:auto}
+.tvControls{margin-top:auto;padding-top:2vh;flex-wrap:wrap}
+.tvControls button,.tvControls select{color:white;background:#194c54;padding:10px 14px}
+.tvControls button:disabled{opacity:.5}
+@media(max-width:650px){.tv{padding:20px 10px}.tvRow{font-size:3.4vw}.tvLabels,.tvRow div div,.tvRow .tvPause{font-size:2.8vw}.tvTop,.tvTop strong{font-size:16px}.tvRow strong{font-size:4.5vw}.stationBtn{order:5}}
+@media print{body:has(.poster[open])>*:not(dialog):not(:has(dialog)){display:none!important}.poster[open]{position:static;max-height:none;width:100%;max-width:none;border:none}.poster::backdrop{background:white}.poster button,.poster a,.poster small,.poster .line{display:none!important}.poster .ticket svg{min-width:70mm;min-height:70mm}.poster .hospitalName{font-size:26pt;justify-content:center}}
+
+.visit:has(.patientHeader){padding-top:0}
+.visit .patientHeader{
+ position:sticky;top:0;z-index:12;background:#f4f7f9;
+ padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;
+ display:flex;align-items:center;gap:12px;margin-bottom:14px;
+ border-bottom:1px solid #d3e3e4;
+}
+.patientHeader i{flex:0 0 42px;height:42px}
+.patientHeader>div{min-width:0}
+.patientHeader span{display:block;color:#00736a;font-size:14px;font-weight:700}
+.patientHeader strong{display:block;color:#103f43;font-size:clamp(20px,5.6vw,26px);line-height:1.2;letter-spacing:-.02em;margin-top:3px;overflow-wrap:anywhere}
+.visit:has(.patientHeader) :is(input,button,textarea){scroll-margin-top:145px}
+@media(max-height:420px){.visit .patientHeader{position:static}}
+.visit .patientVoice{padding:14px 16px;margin-bottom:14px;background:#f2fbf8;border-color:#b6dfd6;color:#105951}
+.patientVoice .line{min-height:28px}
+.patientVoice .line button{padding:4px;font-size:13px}
+.patientVoice .voiceChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.patientVoice .voiceChoices button{border:1px solid #9ccdc5;background:white;min-height:44px;font-size:16px}
+.patientVoice .voiceChoices button[aria-pressed=true]{background:#006f66;color:white;border-color:#006f66}
+.patientVoice small{display:block;font-size:14px;line-height:1.4}

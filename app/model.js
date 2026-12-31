@@ -64,7 +64,12 @@ export function change(s,b,now){
  const a=b.action
  const d=a==='doctor'?null:(s.docs[b.doc]=atTime(s.docs[b.doc],now))
  const check=(v,m)=>{if(!v)throw Error(m)}
- if(a==='clear'){check(s.demo,'Already cleared');s.demo=false;s.docs=[];return}
+ if(a==='links'){
+ if(s.joinKey){delete s.joinKey;delete s.tvKey}
+ else{s.joinKey=ticket(now,s.hospitalId).key;s.tvKey=ticket(now,s.hospitalId).key}
+ return
+ }
+ if(a==='clear'){delete s.joinKey;delete s.tvKey;check(s.demo,'Already cleared');s.demo=false;s.docs=[];return}
  const clean=x=>String(x||'').trim().slice(0,50)
  if(a==='doctor'||a==='settings'){
  const m=+b.minutes,l=+b.lead,name=clean(b.name),room=roomNumber(clean(b.room)),floor=floorNumber(b.floor)
@@ -90,7 +95,7 @@ export function change(s,b,now){
  check(name&&(!phone||/^[6-9]\d{9}$/.test(phone))&&(!b.opt||phone),'Enter a name and a valid Indian mobile for WhatsApp')
  check(![...d.q,...d.held,d.current].some(x=>x&&x.phone===phone&&x.name.toLowerCase()===name.toLowerCase()),'Patient already registered')
  check(d.q.length<100,'Queue full')
- d.q.push({...ticket(now,s.hospitalId),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,++d.n)})
+ d.q.push({...ticket(now,s.hospitalId),...(b.self?{joined:now}:{}),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,++d.n)})
  }else if(a==='next'||a==='finish'){
  check(!d.pause,'Resume first')
  if(a==='next'){check(d.q.length,'Nobody waiting');d.q[0].here=true}

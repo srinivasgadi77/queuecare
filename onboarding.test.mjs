@@ -9,15 +9,15 @@ const DB={prepare(q){
  let args=[]
  return {bind(...a){args=a;return this},first(k){const row=st.get(...args);return k?row?.[k]:row},all(){return {results:st.all(...args)}},run(){return {meta:st.run(...args)}}}
 }}
-const bundle=await build({stdin:{contents:"export * as track from './app/track/route.js';export * as admin from './app/admin/api/route.js';export * as desk from './app/api/route.js'",resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false,plugins:[{name:'test-db',setup(b){
+const bundle=await build({stdin:{contents:"export * as lobby from './app/lobby/route.js'; export * as track from './app/track/route.js';export * as admin from './app/admin/api/route.js';export * as desk from './app/api/route.js'",resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false,plugins:[{name:'test-db',setup(b){
  b.onResolve({filter:/^@block65/},()=>({path:'push',namespace:'fake'}))
  b.onLoad({filter:/.*/,namespace:'fake'},()=>({contents:'export function buildPushPayload({data,options}){return {body:data,urgency:options.urgency}}'}))
  b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'mock',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const env=globalThis.testEnv'}))}}]})
 globalThis.testEnv={DB,STAFF_EMAIL:'owner@example.invalid'}
-const {admin,desk,track}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'))
+const {admin,desk,track,lobby}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'))
 async function call(route,user,body,expected=200){
  const method=body?'POST':'GET'
- const req=new Request('https://example.invalid/'+(route===desk?'api?hospital=3':'admin/api'),{method,headers:{'x-queue':route===track?'ticket':route===desk?'desk':'owner','oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'},body:body?JSON.stringify(body):undefined})
+ const req=new Request('https://example.invalid/'+(route===desk?'api?hospital=3':'admin/api'),{method,headers:{'x-queue':route===lobby?'lobby':route===track?'ticket':route===desk?'desk':'owner','oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'},body:body?JSON.stringify(body):undefined})
  const r=await route[method](req)
  const out=await r.json()
  assert.equal(r.status,expected,JSON.stringify(out.error||'unexpected response'))
@@ -112,3 +112,72 @@ assert.ok(!JSON.stringify(pushes).includes(v.patientName))
 assert.match(pushes[1].body,/Room # 101 · Floor 1/)
 assert.equal((await visit()).state,'called')
 console.log('Call notification after reminder passed')
+const extra={action:'create',...record,name:'Second',managerEmail:'  MANAGER2@example.invalid ',rev:r.rev}
+await call(admin,'owner',{...extra,managerEmail:'owner@example.invalid'},400)
+await call(admin,'owner',{...extra,managerEmail:'invalid'},400)
+r=await call(admin,'owner',extra)
+const second=r.hospitals.at(-1)
+assert.equal(second.members.length,1)
+assert.equal(second.members[0].email,'manager2@example.invalid')
+async function roleAt(user,hospital){
+ const headers={'oai-authenticated-user-id':user,'oai-authenticated-user-email':user+'@example.invalid'}
+ const result=await desk.GET(new Request('https://example.invalid/api?hospital='+hospital,{headers}))
+ return result.ok?(await result.json()).role:result.status
+}
+assert.equal(await roleAt('manager2',second.id),'Manager')
+assert.equal(await roleAt('manager2',3),403)
+assert.equal(await roleAt('reception',second.id),403)
+r=await call(admin,'owner',{action:'revoke',id:second.id,email:second.members[0].email,rev:r.rev})
+assert.equal(await roleAt('manager2',second.id),403)
+console.log('Manager provisioning, wrong hospital and immediate revocation passed')
+const manage=async action=>call(desk,'manager',{hospitalId:3,doc:0,action,rev:(await call(desk,'manager')).rev})
+await call(desk,'reception',{hospitalId:3,doc:0,action:'links',rev:s.rev},403)
+const {joinKey,tvKey}=await manage('links')
+const board=()=>call(lobby,'',{key:tvKey,action:'tv'})
+const patient={key:joinKey,action:'register',code:'B',phone:'9000000001',name:'Fictional visitor'}
+await call(lobby,'',{...patient,key:tvKey},404)
+await call(lobby,'',{...patient,code:'A'},400)
+const previous=await board()
+assert.equal((await call(lobby,'',{key:joinKey,action:'join'})).hospital,'Sample')
+const token=await call(lobby,'',patient)
+await call(lobby,'',patient,409)
+const after=await board()
+assert.equal(after.docs[0].next,'B-02')
+assert.equal(after.docs.length,1)
+for(const record of [after,await call(lobby,'',{key:joinKey,action:'join'})]){
+ for(const secret of [token.key,key,patient.name,patient.phone,v.patientName,tvKey,joinKey])assert(!JSON.stringify(record).includes(secret))
+}
+const {calls,speech}=await import('./app/announcer.js')
+assert.equal(calls(previous.docs,after.docs).length,0)
+const rate=(rating,n=200)=>call(track,'',{action:'feedback',key,sub:{rating,comment:'Great reception'}},n)
+await rate(5,409)
+let failed=false
+globalThis.fetch=async(url,opts)=>{
+ const payload=JSON.parse(opts.body)
+ if(payload.called&&!failed){failed=true;return new Response('error',{status:503})}
+ pushes.push(payload);return new Response('ok')
+}
+await call(track,'',{action:'enable',key:token.key,sub})
+await manage('next')
+assert(failed)
+assert.match(pushes.at(-1).body,/rate/)
+await tick();await tick()
+assert.equal(pushes.filter(p=>p.key===token.key&&p.called).length,1)
+const current=await board()
+assert.equal(calls(after.docs,current.docs).length,1)
+assert.equal(calls(current.docs,current.docs).length,0)
+assert.match(speech(current.docs[0],'te'),/టోకెన్/)
+assert.match(speech(current.docs[0],'en'),/room 1 0 1/)
+assert((await visit()).completed)
+assert.equal((await visit()).hospital,"Sample")
+await rate(6,400)
+assert((await rate(5)).submitted)
+await rate(1)
+assert.equal((await call(desk,'manager')).docs[0].past[0].feedback.rating,5)
+assert(!JSON.stringify(await call(desk,'reception')).includes('Great reception'))
+await manage('links')
+await call(lobby,'',patient,404)
+await call(lobby,'',{key:tvKey,action:'tv'},404)
+await manage('finish')
+assert((await call(track,'',{action:'status',key:token.key})).completed)
+console.log('Registration, TV privacy, bilingual calls, retries, feedback and revocation passed')

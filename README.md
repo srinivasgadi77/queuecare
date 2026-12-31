@@ -1,12 +1,14 @@
 # MyTurn
 
-Source snapshot from release c7d5beb. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release 2bf46bc. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 ## Application map
 
 - app/page.jsx and app/doctor.jsx — reception, QR tickets and doctor console
 - app/admin/ — hospital and staff administration
-- app/visit/ — patient status, refresh, audio and alert setup
+- app/visit/ — patient tracking, English and Telugu voice alerts, notifications and feedback
+- app/join/ and app/lobby/ — hospital QR registration and token-only queue data
+- app/tv/ — waiting room display and announcements
 - app/notifications.js and public/alerts.js — push delivery and background notifications
 - app/model.js and app/registry.js — queue logic and permissions
 - app/api/ and app/track/ — staff and patient routes

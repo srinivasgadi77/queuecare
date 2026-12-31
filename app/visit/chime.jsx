@@ -4,7 +4,7 @@ import {Volume2,VolumeX} from 'lucide-react'
 import {isNext,alertFor} from '../reminder'
 import {player} from './player'
 
-export default function Chime({visit,combine,children,soundSlot,phoneEnabled}){
+export default function Chime({voice,visit,combine,children,soundSlot,phoneEnabled}){
  const media=useRef(null),engine=useRef(null),played=useRef(new Set()),busy=useRef('')
  const [mode,setMode]=useState('auto'),[playing,setPlaying]=useState(''),[hint,message]=useState('')
  const [synth,alternate]=useState(false),[failed,error]=useState(false)
@@ -38,13 +38,19 @@ export default function Chime({visit,combine,children,soundSlot,phoneEnabled}){
  }
  useEffect(()=>()=>{engine.current?.close();engine.current=null},[])
  useEffect(()=>{
+ if(voice){
+ if(busy.current)stop()
+ engine.current?.close();engine.current=null
+ return
+ }
  const active=busy.current
  if((active==='reminder'&&!isNext(visit))||(active==='called'&&!called)){stop();message('')}
  const next=alertFor(visit,played.current)
  if(!next||mode==='off'||(mode==='blocked'&&failedAlert.current===next)||(document.visibilityState!=='visible'&&(!on||phoneEnabled)))return
  if(next==='called'&&busy.current==='test')stop()
  if(!busy.current)play(synth,next)
- },[visit,mode,playing,phoneEnabled])
+ },[visit,mode,playing,phoneEnabled,voice])
+ if(voice)return <>{soundSlot?createPortal(children,soundSlot):children}<audio hidden ref={media} preload="auto" playsInline src="/visit-chime.mp3"/></>
  const test=method=>play(method,alertFor(visit,played.current),true)
  return <div className="panel pad chime">
  {soundSlot&&visit&&mode!=='off'&&createPortal(

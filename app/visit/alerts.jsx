@@ -10,7 +10,7 @@ function bytes(s){
  const raw=atob(s.replaceAll('-','+').replaceAll('_','/')+'='.repeat((4-s.length%4)%4))
  return Uint8Array.from(raw,c=>c.charCodeAt(0))
 }
-export default function Alerts({request,visit,soundSlot}){
+export default function Alerts({voice,request,visit,soundSlot}){
  const [android,setAndroid]=useState(false),[access,setAccess]=useState('')
  const [apple,setApple]=useState(false),[enabled,A]=useState(false),[busy,B]=useState(false),[hint,H]=useState(''),[supported,S]=useState(false)
 
@@ -88,14 +88,14 @@ export default function Alerts({request,visit,soundSlot}){
  finally{B(false)}
  }
  const combine=supported&&!enabled&&!busy&&visit?toggle:null
- return <Chime phoneEnabled={enabled} soundSlot={soundSlot} visit={visit} combine={combine}>
+ return <Chime voice={voice} phoneEnabled={enabled} soundSlot={soundSlot} visit={visit} combine={combine}>
  <div className="alertBox">
  <div className="line"><Bell size={17}/><b>Lock-screen alerts</b><span className="spacer"/><small>{busy?'Checking…':enabled?'Connected':access==='denied'?'Blocked':'Off'}</small></div>
  {apple?<div className="steps"><p>For alerts in other apps or while locked, open this visit in Safari.</p>
  <ol><li>Tap <Share size={15}/> <b>Share → Add to Home Screen</b>. Turn on <b>Open as Web App</b> if shown and tap <b>Add</b>.</li><li>Open the new <b>MyTurn</b> icon, enable phone alerts and tap <b>Allow</b>.</li></ol>
  <small>Requires iOS 16.4 or later. Each visit has its own private link.</small></div>:<>
  {android&&<p className="steps">{access==='unavailable'?'Open this visit in a regular Chrome tab on Android to enable notifications.':access==='denied'?'In Chrome, open Settings → Site settings → Notifications and allow MyTurn. In Android Settings, allow notifications for Chrome, then return here.':enabled?'Android alerts are on for “You’re next” and “Your turn”.':'On Android, tap Enable phone alerts and choose Allow. No installation needed.'}</p>}
- <p role="status">{hint||(enabled?(android?'Check that notifications can play sound and appear on your lock screen.':'Phone alerts are connected. Start the test, then switch apps or lock your screen.'):'Allow notifications for alerts while your phone is locked or you’re using another app. Your token may appear on screen.')}</p>
+ <p role="status">{hint||(enabled?(android?'Check that notifications can play sound and appear on your lock screen.':'Phone alerts are connected. Start the test, then switch apps or lock your screen.'):'Allow notifications for alerts while your phone is locked or you’re using another app. Your token and room may appear on screen. You’ll also get a feedback invitation after your visit.')}</p>
  {enabled&&<button className="primary full" disabled={busy} onClick={test}>Test in 8 seconds</button>}
  {!(android&&['denied','unavailable'].includes(access))&&<button className="outline full" disabled={busy||!visit} onClick={toggle}>{enabled?'Turn off phone alerts':'Enable phone alerts'}</button>}
  </>}

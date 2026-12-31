@@ -38,7 +38,7 @@ export async function dispatch(before,s,now,origin){
  const db=env.DB
  const live=new Map()
  for(const d of s.docs)for(const p of active(d))if(p.key&&p.expires>now)live.set(p.key,status(d,p,now))
- if(!before&&![...live.values()].some(isNext))return 0
+ if(!before&&![...live.values()].some(x=>isNext(x)||x.state==='called'))return 0
  if(before)await db.prepare('DELETE FROM devices WHERE expires<=?').bind(now).run()
  const rows=(await (s.hospitalId>2?db.prepare("SELECT * FROM devices WHERE ticket LIKE ?").bind(s.hospitalId+'.%'):db.prepare('SELECT * FROM devices WHERE length(ticket)=36')).all()).results
  if(!rows.length)return
@@ -47,19 +47,32 @@ export async function dispatch(before,s,now,origin){
  const jobs=[]
  for(const row of rows){
  const x=live.get(row.ticket),prev=before?.get(row.ticket)
+ if(!x&&before&&prev?.current&&s.docs.some(d=>d.past[0]?.key===row.ticket&&d.past[0].status==='Completed')){
+ jobs.push(async()=>{
+ const sub=JSON.parse(row.subscription)
+ const result=valid(sub)&&await sendPush(sub,config,{title:'MyTurn',body:'Visit complete. Tap to rate your experience.',key:row.ticket,at:now})
+ await db.prepare('DELETE FROM devices WHERE ticket=?').bind(row.ticket).run()
+ return !!result?.ok
+ })
+ continue
+ }
  if(!x){if(before)await db.prepare('DELETE FROM devices WHERE ticket=?').bind(row.ticket).run();continue}
+ const called=x.state==='called'
  const reminder=isNext(x)&&!row.reminded
- if(!reminder&&(!prev||summary(prev)===summary(x)))continue
+ const stage=called?2:reminder?1:0
+ if(called&&row.reminded===2)continue
+ if(!stage&&(!prev||summary(prev)===summary(x)))continue
  jobs.push(async()=>{
  try{
  const sub=JSON.parse(row.subscription)
  if(!valid(sub))return
- if(reminder){
- const claim=await db.prepare('UPDATE devices SET reminded=1 WHERE ticket=? AND reminded=0 AND expires>? AND subscription=? AND EXISTS(SELECT 1 FROM desk WHERE id=? AND rev=?)').bind(row.ticket,now,row.subscription,s.hospitalId,s.rev).run()
+ if(stage){
+ const claim=await db.prepare('UPDATE devices SET reminded=? WHERE ticket=? AND reminded=? AND expires>? AND subscription=? AND EXISTS(SELECT 1 FROM desk WHERE id=? AND rev=?)').bind(stage,row.ticket,row.reminded,now,row.subscription,s.hospitalId,s.rev).run()
  if(!claim.meta.changes)return true
  }
  const body=reminder?'You’re next in line. Please be ready.':summary(x)
- const result=await sendPush(sub,config,{title:'MyTurn · '+x.token,body,key:row.ticket,at:now,reminder,called:x.state==='called'})
+ const result=await sendPush(sub,config,{title:'MyTurn · '+x.token,body,key:row.ticket,at:now,reminder,called})
+ if(stage&&!result.ok)await db.prepare('UPDATE devices SET reminded=? WHERE ticket=? AND reminded=? AND subscription=?').bind(row.reminded,row.ticket,stage,row.subscription).run()
  return !!result.ok
  }catch{return false}
  })

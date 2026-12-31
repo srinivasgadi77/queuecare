@@ -1,5 +1,6 @@
 import {env} from 'cloudflare:workers'
 import {ticketHospital,registry} from '../registry'
+import {completed,feedback} from '../lobby-model'
 import {commit} from '../commit'
 import {active,status,visitAction} from '../model'
 import {keys,valid,sendPush} from '../notifications'
@@ -18,6 +19,21 @@ export async function POST(req){
  const h=(await registry(db)).hospitals.find(h=>h.id===hospitalId)
  return h?result({...data,hospital:h.name}):result({},410)
  }
+ const done=completed(s,key,now)
+ if(done){
+ const {p,d}=done
+ if(action==='feedback'&&!p.feedback){
+ const value=feedback(sub)
+ if(!value)return result({},400)
+ p.feedback=value
+ if(s.lock>now||JSON.stringify(s).length>550000)return result({},409)
+ const saved=await db.prepare('UPDATE desk SET data=?,rev=rev+1 WHERE id=? AND rev=?').bind(JSON.stringify(s),hospitalId,s.rev).run()
+ if(!saved.meta.changes)return result({},409)
+ }
+ if(!['feedback','status'].includes(action))return result({},410)
+ return visit({completed:true,submitted:!!p.feedback,token:p.token,doctor:d.name,now})
+ }
+ if(action==='feedback')return result({},409)
  if(['cancel','late','arrive'].includes(action)){
  const b=visitAction(s,key,action,duration,now)
  if(!b||s.lock>now)return result({},409)
@@ -51,7 +67,7 @@ export async function POST(req){
  }
  if(action==='enable'){
  if(!valid(sub)||JSON.stringify(sub).length>4096)return result({},400)
- await db.prepare('INSERT INTO devices(ticket,subscription,expires) VALUES(?,?,?) ON CONFLICT(ticket) DO UPDATE SET subscription=excluded.subscription,expires=excluded.expires').bind(key,JSON.stringify(sub),p.expires).run()
+ await db.prepare('INSERT INTO devices(ticket,subscription,expires) VALUES(?,?,?) ON CONFLICT(ticket) DO UPDATE SET subscription=excluded.subscription,expires=excluded.expires,reminded=CASE WHEN devices.subscription=excluded.subscription THEN devices.reminded ELSE 0 END').bind(key,JSON.stringify(sub),p.expires).run()
  return result({ok:true})
  }
  if(action==='disable'){await db.prepare('DELETE FROM devices WHERE ticket=?').bind(key).run();return result({ok:true})}
