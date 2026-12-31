@@ -48,10 +48,8 @@ export default function Voice({visit,language,select,report}){
    try{audio.current.fallback(recording(visit,lang),done,onError,started)}
    catch{onError()}
   }
-  // Use the context the patient unlocked for staff calls. Keep direct taps
-  // synchronous for iOS and retry via the other path if playback stalls.
-  if(!manual&&audio.current.ready())buffer(()=>element(fail))
-  else element(()=>buffer(fail))
+  // Reuse the same media element tested by the patient, with Web Audio as backup.
+  element(()=>buffer(fail))
  }
  useEffect(()=>{
   const player=callAudio(window)
@@ -71,17 +69,21 @@ export default function Voice({visit,language,select,report}){
   notify(!language?'muted':'received')
   if(last.current!==status){cancel();attempt.current='';last.current=status}
   if(last.current===status&&seen.current.has(event))notify('playing')
-  if(attempt.current!==event&&shouldSpeak(visit,document.visibilityState==='visible',language,seen.current))read(language)
+  if(attempt.current!==event&&shouldSpeak(visit,document.visibilityState==='visible',language,seen.current))read(called?'both':language)
  },[visit,language])
  const busy=phase==='playing'||phase==='starting'
  const blocked=phase==='blocked'
  return <div className="patientVoice panel" aria-label="Voice announcements">
  <audio playsInline ref={media} hidden/>
- <div className="line"><Volume2/><b>{called?'Your token has been called':'Voice on this phone'}</b><span className="spacer"/>
- {language&&<button onClick={()=>{cancel();select('');confirm(false)}}><VolumeX/>Mute</button>}</div>
- <div className="voiceChoices">{[['en','English'],['te','తెలుగు'],['both','Both']].map(([id,label])=>
+ <div className="line"><Volume2/><b>{called?'Your token has been called':'Voice on this phone'}</b></div>
+ {!language&&<strong role="alert">Voice is muted on this phone.</strong>}
+ <div className="voiceChoices">{[['te','తెలుగు'],['en','English'],['both','Both']].map(([id,label])=>
  <button type="button" key={id} lang={id==='te'?'te':'en'} disabled={!visit} aria-pressed={id===language} onClick={()=>read(id,true)}>{label}</button>)}</div>
- {language&&visit&&!busy&&(!tested||called)&&<button className="primary full" onClick={()=>read(language,true)}>{called?(phase==='done'?'Replay call':'Play my call'):blocked?'Tap to play voice':'Enable & test voice'}</button>}
- <small role="status" style={{marginTop:8}}>{!language?'Voice muted. Choose a language to enable calls.':blocked?'Playback didn’t start. Tap above to hear your token and check your media volume.':phase==='starting'?'Starting voice…':phase==='playing'?'Playing your announcement…':tested?'Voice enabled. Keep this page visible to hear calls.':'Tap once to test the sound before your turn. Keep the page visible.'}</small>
+ {busy?<button className="outline full" onClick={cancel}>Stop this message</button>:
+ visit&&<button className="primary full" onClick={()=>read('both',true)}>
+ {!language?(called?'Unmute & play my call':'Unmute & test voice'):called?(phase==='done'?'Replay call':'Play my call'):tested?'Test voice again':'Enable & test voice'}
+ </button>}
+ <small role="status" style={{marginTop:8}}>{!language?'Unmute to hear calls in Telugu and English.':blocked?'Playback didn’t start. Tap above to try again. If silent, open this link in Safari or Chrome and turn up media volume.':phase==='starting'?'Starting voice…':phase==='playing'?'Playing your announcement…':tested?'Staff calls play in Telugu and English. Keep this page visible.':'Tap once to hear a test. Keep this page visible for calls in Telugu and English.'}</small>
+ {language&&!busy&&<div className="line"><button onClick={()=>{cancel();select('');confirm(false)}}><VolumeX/>Mute future calls</button></div>}
  </div>
 }

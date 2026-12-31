@@ -4,10 +4,15 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {writeFileSync,unlinkSync} from 'node:fs'
 const file='./.check-shortcuts.mjs'
-const out=await build({stdin:{contents:"export {Doctor} from './app/doctor.jsx';export {default as Alerts} from './app/visit/alerts.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
+const out=await build({stdin:{contents:"export {default as Voice} from './app/visit/voice.jsx';export {Doctor} from './app/doctor.jsx';export {default as Alerts} from './app/visit/alerts.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
 writeFileSync(file,out.outputFiles[0].text)
 try{
- const {Doctor,Alerts}=await import(file)
+ const {Doctor,Alerts,Voice}=await import(file)
+ const voice=(language,state)=>renderToStaticMarkup(createElement(Voice,{language,visit:{token:'A-01',state}}))
+ assert.match(voice('','called'),/Unmute &amp; play my call/)
+ assert.match(voice('','waiting'),/Unmute &amp; test voice/)
+ assert.match(voice('en','called'),/Mute future calls/)
+ assert.match(voice('te','waiting'),/Telugu and English/)
  const patient={token:'A-01',name:'Test',here:true}
  const doc={q:[patient],held:[],past:[],minutes:10}
  function check(current,here,expected){

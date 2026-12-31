@@ -7,7 +7,7 @@ export function callLabel(patient,d,now){
   playing:'Voice playback started on patient screen',
   received:'Patient screen received the call',
   blocked:'Patient screen received the call · Tap Play my call on the phone',
-  muted:'Patient screen received the call · Voice muted'
+  muted:'Voice muted · Tap Unmute & play my call on the patient phone'
  }
  if(labels[patient.delivery])return labels[patient.delivery]
  if(!patient.callId)return 'Repeat the alert on the patient’s phone.'

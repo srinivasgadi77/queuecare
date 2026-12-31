@@ -54,7 +54,7 @@ for(const item of [sample,{...sample,state:'called'},waiting,{...waiting,minutes
  const bytes=async lang=>Buffer.from(await recording(item,lang).arrayBuffer())
  const te=await bytes('te'),en=await bytes('en')
  assert(te.length>4000&&!te.equals(en))
- assert.deepEqual(await bytes('both'),Buffer.concat([en,te]))
+ assert.deepEqual(await bytes('both'),Buffer.concat([te,en]))
 }
 for(const lang of ['te','both']){
  finished=false

@@ -36,7 +36,7 @@ export function parts(x,te=false){
 }
 export function recording(x,language='en'){
  const data=[]
- for(const lang of language==='both'?['en','te']:[language]){
+ for(const lang of language==='both'?['te','en']:[language]){
   const bank=lang==='te'?telugu:clips
   for(const id of parts(x,lang==='te'))data.push(Uint8Array.from(atob(bank[id]),c=>c.charCodeAt(0)))
  }
@@ -72,6 +72,7 @@ export function playRecording(media,x,fail,finish,language='en',started=()=>{}){
   media.onended=()=>{if(!closed){stop();finish()}}
   media.onerror=failed
   timer=setTimeout(failed,2500)
+  media.muted=false
   media.src=url
   media.play()?.catch(failed)
  }catch{failed()}
