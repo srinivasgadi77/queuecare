@@ -1,5 +1,6 @@
 "use client"
 import {portal,method,signIn,signOut} from './login'
+import Recall from './recall'
 import Station from './station'
 import {Ticket,Doctor} from './doctor'
 import {QrCode} from 'lucide-react'
@@ -52,6 +53,7 @@ export default function Page(){
  const doc=x.docs[idx];open('Visit QR code',action==='add'?doc.q.at(-1):[...doc.q,...doc.held,doc.current].find(a=>a?.token===(data.token||id)))
  }
  if(x.failures)E('Queue updated. Some phone alerts could not be confirmed.')
+ return true
  }catch{E('Could not confirm. Close and refresh before retrying.')}
  finally{B(false);if(!modal&&!dialog.current?.open)lock.current=false}
  }
@@ -90,7 +92,7 @@ export default function Page(){
  {s.lock>now&&<p>Sending updates. Queue changes will resume shortly.</p>}
   {d.until>0?<div className="breaknote"><strong>Doctor on break until {time(d.until)} IST · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')} left</strong><p>The queue resumes automatically. {c?'The current visit stays open. ':''}Patients keep their places.</p></div>:d.pause?<div className="breaknote">Paused until you select Resume now. Arrival estimates are on hold.</div>:late>0?<div className="breaknote"><strong>Consultation running longer · {remaining} min estimated left</strong><p>We extend the estimate in 5-minute steps until you finish this visit. The next patient is never called automatically.</p></div>:null}
  {view==='Queue'&&<section>
- <div className="current"><label><span className="dot"/>{d.until?'ON BREAK':d.pause?'PAUSED':c?'IN CONSULTATION':'AVAILABLE'}</label><h2>{c?<><em>{c.token}</em>{c.name}</>:'Ready for a patient'}</h2><div className="line">{c&&<><small><Clock3/>{elapsed} min elapsed{d.extra?' · +'+d.extra+' min delay':''}</small><button disabled={busy||!!d.pause} onClick={()=>run('delay')}>+5 min</button></>}</div></div>
+ <div className="current"><label><span className="dot"/>{d.until?'ON BREAK':d.pause?'PAUSED':c?'IN CONSULTATION':'AVAILABLE'}</label><h2>{c?<><em>{c.token}</em>{c.name}</>:'Ready for a patient'}</h2><div className="line">{c&&<><small><Clock3/>{elapsed} min elapsed{d.extra?' · +'+d.extra+' min delay':''}</small><button disabled={busy||!!d.pause} onClick={()=>run('delay')}>+5 min</button></>}</div>{c&&<Recall key={c.token} {...{d,busy,run,now}}/>}</div>
  <svg className="pulse" viewBox="0 0 220 130"><path d="M0 75H60L71 58 83 87 101 13 119 117 134 50 146 75H220" fill="none" stroke="currentColor" strokeWidth="2.5"/></svg>
  <div className="count"><label><Users/>WAITING</label><h2>{d.q.length}</h2><small>{next?'Next up · '+next.token:'No one waiting'}</small></div>
  <div className="actions"><button disabled={busy||!!d.pause||!next} onClick={()=>!c&&next?.here?run('next'):open('Call next patient')}><UserRoundCheck/>{!c&&next?.here?'Call '+next.token:'Call next'}</button>{c&&<button disabled={busy||!!d.pause} onClick={()=>open('Finish visit')}><Check/>Finish visit</button>}</div>

@@ -5,7 +5,7 @@ export function publicBoard(s,h,tv,now){
   const d=atTime(raw,now)
   const common={name:d.name,code:d.code,location:roomLabel(d),waiting:d.q.length,
    pause:d.until?'Break until '+time(d.until):d.pause?'Paused':''}
-  if(tv)return {...common,room:roomNumber(d.room),current:d.current?.token||'',next:d.q[0]?.token||'',called:d.current?(d.startedAt||d.start):0}
+  if(tv)return {...common,room:roomNumber(d.room),current:d.current?.token||'',next:d.q[0]?.token||'',called:d.current?(d.current.recalledAt||d.startedAt||d.start):0}
   return {...common,full:d.q.length>=100,minutes:d.pause&&!d.until?null:wait(d,d.q.length,now)}
  })
  return {hospital:h.name,docs,now}

@@ -8,6 +8,7 @@ export default function Chime({voice,visit,combine,children,soundSlot,phoneEnabl
  const media=useRef(null),engine=useRef(null),played=useRef(new Set()),busy=useRef('')
  const [mode,setMode]=useState('auto'),[playing,setPlaying]=useState(''),[hint,message]=useState('')
  const [synth,alternate]=useState(false),[failed,error]=useState(false)
+ const recall=useRef(0)
  const failedAlert=useRef('')
  const on=mode==='on'
  const called=visit?.state==='called'
@@ -42,6 +43,11 @@ export default function Chime({voice,visit,combine,children,soundSlot,phoneEnabl
  if(busy.current)stop()
  engine.current?.close();engine.current=null
  return
+ }
+ if(called&&visit.recalls>recall.current){
+ recall.current=visit.recalls
+ played.current.delete('called')
+ failedAlert.current=''
  }
  const active=busy.current
  if((active==='reminder'&&!isNext(visit))||(active==='called'&&!called)){stop();message('')}

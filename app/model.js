@@ -90,6 +90,13 @@ export function change(s,b,now){
  }
  const old=d.q.slice(),p=[...old,...d.held,...(d.current?[d.current]:[])].find(x=>x.token===b.token)
  const remove=()=>{check(p&&p!==d.current,'Patient is no longer waiting');d.q=d.q.filter(x=>x!==p);d.held=d.held.filter(x=>x!==p)}
+ if(a==='recall'){
+ check(!d.pause&&d.current&&d.current.token===b.token,'Check the current patient and resume the queue first.')
+ check(!d.current.recalledAt||now-d.current.recalledAt>=10000,'Please wait 10 seconds between calls.')
+ d.current.recalledAt=now
+ d.current.recalls=(d.current.recalls||0)+1
+ return
+ }
  if(a==='add'){
  const name=clean(b.name),phone=clean(b.phone).replace(/[ +()-]/g,'').replace(/^91(?=\d{10}$)/,'')
  check(name&&(!phone||/^[6-9]\d{9}$/.test(phone))&&(!b.opt||phone),'Enter a name and a valid Indian mobile for WhatsApp')
@@ -132,7 +139,7 @@ export function status(d,p,now){
  const i=d.q.indexOf(p),current=d.current===p
  const state=!current&&i<0?'held':d.until?'break':d.pause?'paused':current?'called':'waiting'
  const minutes=state==='waiting'||(state==='break'&&!current)?wait(d,i,now):null
- return {state,current,expected:p.expected||null,until:state==='break'?d.until:null,late:state==='waiting'&&!!schedule(d,now).late,token:p.token,doctor:d.name,room:roomLabel(d),position:i<0?null:i+1,minutes,here:p.here,
+ return {state,current,recalls:p.recalls||0,expected:p.expected||null,until:state==='break'?d.until:null,late:state==='waiting'&&!!schedule(d,now).late,token:p.token,doctor:d.name,room:roomLabel(d),position:i<0?null:i+1,minutes,here:p.here,
  turn:minutes===null?null:now+minutes*minute,arrival:minutes===null?null:now+Math.max(0,minutes-d.lead)*minute,now}
 }
 export function summary(x){

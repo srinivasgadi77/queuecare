@@ -1,6 +1,6 @@
 # MyTurn
 
-Source snapshot from release 2bf46bc. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release d80d337. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 ## Application map
 
@@ -14,7 +14,7 @@ Source snapshot from release 2bf46bc. The live project ID, account credentials, 
 - app/api/ and app/track/ — staff and patient routes
 - db/ and drizzle/ — schema and migrations
 
-## Automated checks
+Use **Call again** on the active token in Reception or Doctor to repeat a call without changing the queue. Choose **Mute here** when using a nearby TV speaker.\n\n## Automated checks
 
 Use Node.js 22.13 or later, npm and a shell such as Bash.
 

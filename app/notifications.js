@@ -59,8 +59,8 @@ export async function dispatch(before,s,now,origin){
  if(!x){if(before)await db.prepare('DELETE FROM devices WHERE ticket=?').bind(row.ticket).run();continue}
  const called=x.state==='called'
  const reminder=isNext(x)&&!row.reminded
- const stage=called?2:reminder?1:0
- if(called&&row.reminded===2)continue
+ const stage=called?2+x.recalls:reminder?1:0
+ if(called&&row.reminded>=stage)continue
  if(!stage&&(!prev||summary(prev)===summary(x)))continue
  jobs.push(async()=>{
  try{

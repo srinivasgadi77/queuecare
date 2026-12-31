@@ -31,15 +31,15 @@ export function access(headers,owner,h){
 export function can(role,action){
  if(role==='Owner')return true
  if(role==='Manager')return action!=='clear'
- if(role==='Reception')return ['doctor','add','next','finish','pause','resume','break','delay','hold','return','cancel','ticket','here','stop','update'].includes(action)
- return role==='Doctor'&&['pause','resume','break','delay','hold','return','next','finish'].includes(action)
+ if(role==='Reception')return ['doctor','add','next','finish','recall','pause','resume','break','delay','hold','return','cancel','ticket','here','stop','update'].includes(action)
+ return role==='Doctor'&&['pause','resume','break','delay','hold','return','next','finish','recall'].includes(action)
 }
 export function visible(s,h,m){
  const {docs,rev,lock,demo}=s
  const info={rev,lock,demo,hospital:h.name,hospitalId:h.id,role:m.role}
  if(m.role!=='Doctor')return {...info,joinKey:s.joinKey,tvKey:s.tvKey,limit:h.limit??26,docs:docs.filter(d=>!d.archived).map(d=>({...d,past:d.past.map(({key,feedback,...p})=>m.role==='Reception'?p:{...p,feedback})}))}
  const d=docs[m.doc]
- const brief=p=>p&&({name:p.name,token:p.token,expected:p.expected,here:p.here})
+ const brief=p=>p&&({name:p.name,token:p.token,recalledAt:p.recalledAt,expected:p.expected,here:p.here})
  return {...info,docs:[{...d,current:brief(d.current),q:d.q.map(brief),held:d.held.map(brief),log:[],past:d.past.map(p=>({status:p.status}))}]}
 }
 export function metrics(s,now){

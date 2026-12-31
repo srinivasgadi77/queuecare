@@ -1,5 +1,6 @@
 "use client"
 import {useEffect,useState} from 'react'
+import Recall from './recall'
 import {QRCodeSVG} from 'qrcode.react'
 import {Copy,ExternalLink,UserRoundCheck,Timer,CheckCircle2,Pause,Play} from 'lucide-react'
 import {time,wait,roomLabel} from './model'
@@ -19,6 +20,7 @@ export function Doctor({d,now,busy,open,run}){
  <small className="green"><span className="dot"/>{d.until?'On break':d.pause?'Paused':c?'In consultation':'Ready for next patient'}</small>
  <h1>{c?.name||'No active visit'}</h1>
  {c&&<><em>{c.token}</em><div className="line eta"><Timer/>{elapsed} min elapsed</div><small>Started {time(d.startedAt||d.start)} · {d.minutes} min planned{d.extra?' · +'+d.extra+' min delay':''}</small></>}
+ {c&&<Recall key={c.token} {...{d,busy,run,now}}/>}
  <div className="next"><small>Next patient</small><h2>{n?n.token+' · '+n.name:'Nobody waiting'}</h2>{n&&<span className={n.here?'arrived':'away'}>{n.here?'Arrived':'Expected · verify arrival'}</span>}</div>
  <button className="primary full" disabled={!n||busy||!!d.pause} onClick={()=>!c&&n?.here?run('next'):open('Call next patient')}><UserRoundCheck/>{c?'Complete & call next':n?.here?'Call '+n.token:'Call next'}</button>
  {c&&<div className="line tools"><button className="outline" disabled={busy||!!d.pause} onClick={()=>open('Finish visit')}><CheckCircle2/>Finish only</button><button className="outline" disabled={busy||!!d.pause} onClick={()=>run('delay')}>+5 min delay</button></div>}
