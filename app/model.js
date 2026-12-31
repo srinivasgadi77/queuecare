@@ -93,6 +93,7 @@ export function change(s,b,now){
  if(a==='recall'){
  check(!d.pause&&d.current&&d.current.token===b.token,'Check the current patient and resume the queue first.')
  check(!d.current.recalledAt||now-d.current.recalledAt>=10000,'Please wait 10 seconds between calls.')
+ d.current.callId=crypto.randomUUID()
  d.current.recalledAt=now
  d.current.recalls=(d.current.recalls||0)+1
  return
@@ -108,6 +109,7 @@ export function change(s,b,now){
  if(a==='next'){check(d.q.length,'Nobody waiting');d.q[0].here=true}
  if(d.current)d.past.unshift({...d.current,status:'Completed',at:now})
  d.current=a==='next'?d.q.shift():null;d.start=now;d.startedAt=now;d.extra=0
+ if(d.current)d.current.callId=crypto.randomUUID()
  if(d.current)notice(d,d.current,now,0,'Your turn now. Please go to reception.')
  }else if(a==='pause'){check(!d.pause,'Already paused');d.pause=now}
  else if(a==='resume'){check(d.pause,'The queue has already resumed');resume(d,now)}
@@ -139,7 +141,7 @@ export function status(d,p,now){
  const i=d.q.indexOf(p),current=d.current===p
  const state=!current&&i<0?'held':d.until?'break':d.pause?'paused':current?'called':'waiting'
  const minutes=state==='waiting'||(state==='break'&&!current)?wait(d,i,now):null
- return {state,current,recalls:p.recalls||0,expected:p.expected||null,until:state==='break'?d.until:null,late:state==='waiting'&&!!schedule(d,now).late,token:p.token,doctor:d.name,room:roomLabel(d),position:i<0?null:i+1,minutes,here:p.here,
+ return {state,current,callId:current?p.callId:null,calledAt:current?(p.recalledAt||d.startedAt||d.start):null,recalls:p.recalls||0,expected:p.expected||null,until:state==='break'?d.until:null,late:state==='waiting'&&!!schedule(d,now).late,token:p.token,doctor:d.name,room:roomLabel(d),position:i<0?null:i+1,minutes,here:p.here,
  turn:minutes===null?null:now+minutes*minute,arrival:minutes===null?null:now+Math.max(0,minutes-d.lead)*minute,now}
 }
 export function summary(x){

@@ -4,10 +4,18 @@ import {Volume2,VolumeX} from 'lucide-react'
 import {phoneEvent,shouldSpeak,callAudio} from './phone-call'
 import {playRecording,recording} from './recordings'
 
-export default function Voice({visit,language,select}){
+export default function Voice({visit,language,select,report}){
  const [phase,set]=useState('idle'),[tested,confirm]=useState(false)
  const audio=useRef(null),media=useRef(null),stop=useRef()
  const seen=useRef(new Set()),attempt=useRef(''),last=useRef('')
+ const receipts=useRef(new Set())
+ function notify(phase){
+  if(!report||!visit?.callId||visit.state!=='called'||document.visibilityState!=='visible')return
+  const key=visit.callId+phase
+  if(receipts.current.has(key))return
+  receipts.current.add(key)
+  report(visit.callId,phase).then(ok=>{if(!ok)receipts.current.delete(key)})
+ }
  const event=phoneEvent(visit)
  const status=visit?visit.state+'-'+visit.position+'-'+event:''
  const called=visit?.state==='called'
@@ -26,12 +34,12 @@ export default function Voice({visit,language,select}){
   set('starting')
   function started(){
    if(event)seen.current.add(event)
-   confirm(true);set('playing')
+   notify('playing');confirm(true);set('playing')
   }
   function done(){started();set('done')}
   function fail(){
    if(event)seen.current.delete(event)
-   confirm(false);set('blocked')
+   notify('blocked');confirm(false);set('blocked')
   }
   function element(onError){
    stop.current=playRecording(media.current,visit,onError,done,lang,started)
@@ -60,7 +68,9 @@ export default function Voice({visit,language,select}){
  },[])
  useEffect(()=>{
   if(!visit)return
+  notify(!language?'muted':'received')
   if(last.current!==status){cancel();attempt.current='';last.current=status}
+  if(last.current===status&&seen.current.has(event))notify('playing')
   if(attempt.current!==event&&shouldSpeak(visit,document.visibilityState==='visible',language,seen.current))read(language)
  },[visit,language])
  const busy=phase==='playing'||phase==='starting'

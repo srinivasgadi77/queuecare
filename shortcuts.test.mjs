@@ -36,7 +36,7 @@ try{
  const html=renderToStaticMarkup(createElement(Recall,props))
  assert.match(html,/patient’s phone/)
  assert.doesNotMatch(html,/<audio|Mute here|Stop speaker/)
- Recall(props).props.children[0].props.children.props.onClick()
+ Recall(props).props.children[0].props.children[0].props.onClick()
  assert.deepEqual(calls,[['recall',{token:'A-19'}]])
  console.log('Staff sends only a patient call, with no local audio player')
 }finally{unlinkSync('./.check-recall.mjs')}

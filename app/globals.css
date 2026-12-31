@@ -113,3 +113,9 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
 .recall .recallTools select{background:white;color:#16424b;border:1px solid #cadedd;max-width:100%}
 .recall small{margin-top:7px;line-height:1.35;font-size:13px}
 .current .recall small{color:#d9f3f1}
+.visit .callNotice{position:sticky;top:0;z-index:15;padding:16px 18px;background:#fff3c8;color:#543705;border:2px solid #e8b33f;border-radius:14px;display:grid;gap:6px;margin:0 0 14px;overflow-wrap:anywhere}
+.visit .callNotice strong{font-size:25px}
+.visit .callNotice span{font-weight:700;font-size:18px}
+.visit .callNotice small{color:#694612}
+.visit:has(.callNotice) .patientHeader{position:static}
+@media(max-height:460px){.visit .callNotice{position:static}}

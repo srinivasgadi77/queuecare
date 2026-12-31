@@ -28,7 +28,7 @@ export function watchVisit(read,apply,fail,paused){
  function message(e){
  if(e.data?.type==='queue-updated'&&e.data.key===ticket)trigger()
  }
- const events=['focus','pageshow','online']
+ const events=['focus','pageshow','online','visit-refresh']
  events.forEach(n=>window.addEventListener(n,wake))
  document.addEventListener('visibilitychange',wake)
  navigator.serviceWorker?.addEventListener('message',message)

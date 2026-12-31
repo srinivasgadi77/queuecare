@@ -1,7 +1,7 @@
 "use client"
 import {useEffect,useRef,useState} from 'react'
 import PatientHeader from '../patient-header'
-import {Clock3,CheckCircle2,MapPin} from 'lucide-react'
+import {Clock3,CheckCircle2,MapPin,RefreshCw} from 'lucide-react'
 import {lateOptions,summary,time} from '../model'
 import {watchVisit} from './refresh'
 import Feedback from './feedback'
@@ -9,10 +9,13 @@ import Voice from './voice'
 import Alerts from './alerts'
 async function request(action,sub,duration){
  const key=location.hash.slice(1)
- const res=await fetch('/track',{keepalive:action==='test',method:'POST',headers:{'content-type':'application/json','x-queue':'ticket'},body:JSON.stringify({key,action,sub,duration}),signal:AbortSignal.timeout(action==='status'?8000:25000)})
+ const res=await fetch('/track',{cache:'no-store',keepalive:action==='test'||action==='receipt',method:'POST',headers:{'content-type':'application/json','x-queue':'ticket'},body:JSON.stringify({key,action,sub,duration}),signal:AbortSignal.timeout(action==='status'?8000:25000)})
  if(res.status===410)return null
  if(!res.ok)throw Error(String(res.status))
  return res.json()
+}
+function reportCall(id,phase){
+ return request('receipt',{id,phase}).then(r=>!!r?.ok).catch(()=>false)
 }
 export default function Visit(){
  const [language,setLanguage]=useState('both')
@@ -37,6 +40,9 @@ export default function Visit(){
  },({v,value:y})=>{
  if(v!==version.current)return
  F(false);set(y)
+ if(y?.state==='called'&&(!prev||prev.state!=='called'||y.callId!==prev.callId)){
+  window.scrollTo?.({top:0,behavior:'instant'})
+ }
  if(!y||y.completed){cancelled.current=true;return}
  if(prev&&summary(prev)!==summary(y)){
  O(prev.position!==y.position?prev.position:null)
@@ -60,10 +66,15 @@ export default function Visit(){
  finally{B(false);changing.current=false}
  }
  return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><PatientHeader hospital={x?.hospital}/>
+ {x?.state==='called'&&!offline&&<div className="callNotice" role="alert" key={x.callId||x.recalls}>
+ <strong>{x.token} · Your turn</strong>
+ <span>Please go to {x.room}</span>
+ <small>{x.recalls?'Called again · Call '+(x.recalls+1):'Called'}{x.calledAt?' at '+time(x.calledAt)+' IST':''}</small>
+ </div>}
  {x&&!x.completed&&!x.cancelled&&!offline&&<section><div><div className="ticketIdentity"><div><label>YOUR TOKEN</label><h1>{x.token}</h1></div>{x.patientName&&<div><label>PATIENT</label><strong>{x.patientName}</strong></div>}</div><h2>Doctor : {x.doctor}</h2><div className="visitRoom"><MapPin size={18} aria-hidden="true"/>{x.room}</div></div></section>}
- {x&&!x.completed&&!x.cancelled&&<Voice visit={offline?null:x} language={language} select={select}/>}
- {offline?<p className="warn">Connection interrupted. Retrying… Please check with reception.</p>:x===undefined?<p>Checking your visit…</p>:x?.completed?<Feedback visit={x} request={request}/>:x?.cancelled?<div className="panel pad"><h2>Visit cancelled</h2><p>Your token has been removed. Contact reception if you need a new visit.</p></div>:!x?<div className="panel pad"><h2>Visit link closed</h2><p>This visit has ended, or the link is invalid or expired. Please ask reception for assistance.</p></div>:<>
- <div className="panel pad"><div className="line"><small className="green"><span className="dot"/>Updated {time(x.now)} IST</small><span className="spacer"/>{x.here&&<small><CheckCircle2/>Arrived</small>}</div>
+ {x&&!x.completed&&!x.cancelled&&<Voice report={reportCall} visit={offline?null:x} language={language} select={select}/>}
+ {offline?<p className="warn">Connection interrupted. Retrying… <button className="outline" onClick={()=>window.dispatchEvent(new Event('visit-refresh'))}>Reconnect</button></p>:x===undefined?<p>Checking your visit…</p>:x?.completed?<Feedback visit={x} request={request}/>:x?.cancelled?<div className="panel pad"><h2>Visit cancelled</h2><p>Your token has been removed. Contact reception if you need a new visit.</p></div>:!x?<div className="panel pad"><h2>Visit link closed</h2><p>This visit has ended, or the link is invalid or expired. Please ask reception for assistance.</p></div>:<>
+ <div className="panel pad"><div className="line" style={{flexWrap:'wrap'}}><button type="button" className="green" aria-label="Refresh queue status" onClick={()=>window.dispatchEvent(new Event('visit-refresh'))}><RefreshCw size={16}/>Updated {time(x.now)} IST</button><span className="spacer"/>{x.here&&<small><CheckCircle2/>Arrived</small>}</div>
  <div role="status" aria-live="polite"><h2>{x.state==='waiting'?(x.position===1?'You’re next':'Position '+x.position):x.state==='break'?'Doctor on break':x.state==='paused'?'Queue paused':x.state==='held'?'On hold':'Your turn'}</h2>
  {x.until&&<p className="steps">Resumes at <b>{time(x.until)} IST</b>. {x.position?'Your position is '+x.position+'. The wait includes the break.':'Your visit stays active.'}</p>}
  {x.late&&<p className="steps">The current consultation is taking longer. Estimates adjust in 5-minute steps. Wait for your turn to be called.</p>}

@@ -1,5 +1,6 @@
 import {env} from 'cloudflare:workers'
 import {registry,desk,access,can,visible} from '../registry'
+import {withReceipts} from '../delivery'
 import {dispatch} from '../notifications'
 import {commit,live} from '../commit'
 export const dynamic='force-dynamic'
@@ -37,7 +38,7 @@ async function handle(req,write){
  if(out.error)return result(out,400)
  failures=out.failures
  }
- return result({...visible(s,h,m),live:live()&&!s.demo,now:Date.now(),failures})
+ return result({...await withReceipts(env.DB,visible(s,h,m)),live:live()&&!s.demo,now:Date.now(),failures})
 }
 export const GET=req=>handle(req,false)
 export const POST=req=>handle(req,true)

@@ -1,8 +1,20 @@
 "use client"
-import {PhoneCall} from 'lucide-react'
+import {PhoneCall,QrCode} from 'lucide-react'
 import {time} from './model'
 
-export default function Recall({d,busy,run,now}){
+export function callLabel(patient,d,now){
+ const labels={
+  playing:'Voice playback started on patient screen',
+  received:'Patient screen received the call',
+  blocked:'Patient screen received the call · Tap Play my call on the phone',
+  muted:'Patient screen received the call · Voice muted'
+ }
+ if(labels[patient.delivery])return labels[patient.delivery]
+ if(!patient.callId)return 'Repeat the alert on the patient’s phone.'
+ if(now-(patient.recalledAt||d.startedAt||d.start)<8000)return 'Waiting for patient screen…'
+ return 'No confirmation · Open this token’s QR on the patient phone'
+}
+export default function Recall({d,busy,run,now,showQR}){
  const patient=d.current
  if(!patient)return null
  const recent=patient.recalledAt&&now-patient.recalledAt<10000
@@ -11,7 +23,8 @@ export default function Recall({d,busy,run,now}){
  <button type="button" disabled={busy||!!d.pause||!!recent} onClick={()=>run('recall',{token:patient.token})}>
  <PhoneCall/>Call {patient.token} again
  </button>
+ {showQR&&<button type="button" disabled={busy} onClick={()=>run('ticket',{token:patient.token})}><QrCode/>Visit QR</button>}
  </div>
- <small role="status">{patient.recalledAt?'Call sent at '+time(patient.recalledAt)+' · Patient screen':'Repeat the alert on the patient’s phone.'}</small>
+ <small role="status">{patient.recalledAt?time(patient.recalledAt)+' · ':''}{callLabel(patient,d,now)}</small>
  </div>
 }

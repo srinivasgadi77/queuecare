@@ -1,6 +1,7 @@
 import {env} from 'cloudflare:workers'
 import {ticketHospital,registry} from '../registry'
 import {completed,feedback} from '../lobby-model'
+import {receipt} from '../delivery'
 import {commit} from '../commit'
 import {active,status,visitAction} from '../model'
 import {keys,valid,sendPush} from '../notifications'
@@ -47,6 +48,10 @@ export async function POST(req){
  for(const d of s.docs){
  const p=active(d).find(x=>x.key===key&&x.expires>now)
  if(!p)continue
+ if(action==='receipt'){
+ if(d.current!==p||!await receipt(db,p,sub,now))return result({},409)
+ return result({ok:true})
+ }
  if(action==='key')return result({publicKey:(await keys()).publicKey})
  if(action==='check'){const stored=await db.prepare('SELECT subscription FROM devices WHERE ticket=?').bind(key).first('subscription');return result({ok:!!stored&&valid(sub)&&JSON.parse(stored).endpoint===sub.endpoint})}
  if(action==='test'){
