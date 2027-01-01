@@ -44,6 +44,9 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    define: {
+      __QSAATHI_SITES__: JSON.stringify("project_id" in hostingConfig && Boolean(hostingConfig.project_id) && process.env.QSAATHI_ACCESS !== "1"),
+    },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }

@@ -123,3 +123,10 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
 .visit .callNotice small{color:#694612}
 .visit:has(.callNotice) .patientHeader{position:static}
 @media(max-height:460px){.visit .callNotice{position:static}}
+.teamDialog{font-size:16px;font-weight:400;letter-spacing:normal;text-align:left;overflow-wrap:anywhere}
+.teamDialog p{white-space:pre-line}
+.teamDialog select{width:100%;text-align:left}
+.teamDialog .line{flex-wrap:wrap}
+.teamMember{padding:14px 0 6px;border-top:1px solid var(--line)}
+.teamMember small{margin-top:5px}
+.teamMember .line{justify-content:space-between}

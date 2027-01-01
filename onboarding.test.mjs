@@ -9,10 +9,11 @@ const DB={prepare(q){
  let args=[]
  return {bind(...a){args=a;return this},first(k){const row=st.get(...args);return k?row?.[k]:row},all(){return {results:st.all(...args)}},run(){return {meta:st.run(...args)}}}
 }}
-const bundle=await build({stdin:{contents:"export * as lobby from './app/lobby/route.js'; export * as track from './app/track/route.js';export * as admin from './app/admin/api/route.js';export * as desk from './app/api/route.js'",resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false,plugins:[{name:'test-db',setup(b){
+const buildRoutes=sites=>build({define:{__QSAATHI_SITES__:String(sites)},stdin:{contents:"export * as lobby from './app/lobby/route.js'; export * as track from './app/track/route.js';export * as admin from './app/admin/api/route.js';export * as desk from './app/api/route.js'",resolveDir:process.cwd()},platform:'node',format:'esm',bundle:true,write:false,plugins:[{name:'test-db',setup(b){
  b.onResolve({filter:/^@block65/},()=>({path:'push',namespace:'fake'}))
  b.onLoad({filter:/.*/,namespace:'fake'},()=>({contents:'export function buildPushPayload({data,options}){return {body:data,urgency:options.urgency}}'}))
  b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'mock',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const env=globalThis.testEnv'}))}}]})
+const bundle=await buildRoutes(true)
 globalThis.testEnv={DB,STAFF_EMAIL:'owner@example.invalid'}
 const {admin,desk,track,lobby}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'))
 async function call(route,user,body,expected=200){
@@ -318,3 +319,70 @@ try{
  assert.equal(outbox.at(-1),'919000000022')
  console.log('Midnight desk, self-registration, stale writes, private tickets, feedback, contacts, message targeting and doctor recall passed')
 }finally{Date.now=realClock;globalThis.fetch=previousFetch}
+
+// Delegated access must remain scoped even when the client submits other IDs or roles.
+const staffList={hospitalId:3,action:'team',operation:'list'}
+for(const user of ['doctor','reception','manager2'])await call(desk,user,staffList,403)
+await call(desk,'manager',{...staffList,hospitalId:second.id},403)
+const list=await call(desk,'manager',staffList)
+assert(list.members.every(m=>['Doctor','Reception'].includes(m.role)))
+assert.deepEqual(list.doctors.map(d=>d.id),[1])
+assert(!JSON.stringify(list).includes('manager@example.invalid'))
+const manageStaff=(snapshot,fields,expected=200)=>call(desk,'manager',{...staffList,
+ directoryRev:snapshot.directoryRev,deskRev:snapshot.deskRev,...fields},expected)
+const grant={operation:'grant',role:'Doctor',doc:1,email:'newdoc@example.invalid'}
+for(const role of ['Manager','Owner'])await manageStaff(list,{...grant,role},403)
+await manageStaff(list,{operation:'revoke',email:'manager@example.invalid'},403)
+await manageStaff(list,{...grant,email:'owner@example.invalid'},400)
+await manageStaff(list,{...grant,doc:0},400)
+await manageStaff(list,{...grant,deskRev:-1},409)
+const added=await manageStaff(list,{...grant,id:second.id})
+assert.equal(await roleAt('newdoc',3),'Doctor')
+assert.equal(await roleAt('newdoc',second.id),403)
+await manageStaff(list,grant,409)
+await manageStaff(added,grant,400)
+const front=await manageStaff(added,{operation:'grant',email:'front@example.invalid',role:'Reception'})
+assert.equal(await roleAt('front',3),'Reception')
+const removed=await manageStaff(front,{operation:'revoke',email:grant.email})
+await manageStaff(removed,{operation:'revoke',email:'front@example.invalid'})
+assert.equal(await roleAt('newdoc',3),403)
+assert.equal(await roleAt('front',3),403)
+assert.match((await call(admin,'owner')).events[0].action,/by Manager manager@example.invalid/)
+console.log('Manager grants, scoped roles, archived doctor IDs, stale writes, audit and revocation passed')
+
+const cfBundle=await buildRoutes(false)
+const cf=await import('data:text/javascript;base64,'+Buffer.from(cfBundle.outputFiles[0].text).toString('base64'))
+Object.assign(globalThis.testEnv,{ACCESS_TEAM:'staging',ACCESS_AUD:'test'})
+const alg={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'}
+const keys=await crypto.subtle.generateKey({...alg,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['verify','sign'])
+const keyInfo=await crypto.subtle.exportKey('jwk',keys.publicKey)
+const beforeAuth=globalThis.fetch
+try{
+ globalThis.fetch=async url=>{
+  assert.equal(url,'https://staging.cloudflareaccess.com/cdn-cgi/access/certs')
+  return Response.json({keys:[{...keyInfo,kid:'test'}]})
+ }
+ async function independent(route,user,status,body){
+  const headers={'oai-authenticated-user-id':'fake','oai-authenticated-user-email':testEnv.STAFF_EMAIL,'x-queue':route===cf.admin?'owner':'desk'}
+  if(user){
+   const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url')
+   const token=encode({kid:'test',alg:'RS256'})+'.'+encode({iss:'https://staging.cloudflareaccess.com',aud:['test'],exp:Math.floor(Date.now()/1000)+60,type:'app',sub:user,email:user+'@example.invalid'})
+   headers['Cf-Access-Jwt-Assertion']=token+'.'+Buffer.from(await crypto.subtle.sign(alg,keys.privateKey,Buffer.from(token))).toString('base64url')
+  }
+  const method=body?'POST':'GET'
+  const res=await route[method](new Request('https://example.invalid/?hospital=3',{headers,method,body:JSON.stringify(body)}))
+  assert.equal(res.status,status)
+  return res.json()
+ }
+ for(const route of [cf.admin,cf.desk]){
+  await independent(route,null,403)
+  await independent(route,null,403,staffList)
+  await independent(route,'unlisted',403)
+ }
+ await independent(cf.admin,'owner',200)
+ await independent(cf.admin,'manager',403)
+ assert.equal((await independent(cf.desk,'manager',200)).role,'Manager')
+ await independent(cf.desk,'manager',200,staffList)
+ await independent(cf.desk,'reception',403,staffList)
+ console.log('Independent admin and staff APIs verified with signed test identities and spoofed headers')
+}finally{globalThis.fetch=beforeAuth}

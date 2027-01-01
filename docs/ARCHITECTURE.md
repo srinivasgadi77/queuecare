@@ -42,3 +42,7 @@ flowchart LR
 ## Daily allocation
 
 Both the desk and self-registration use [the queue model](../app/model.js) to determine the next available number for the server's IST day. The client preview uses the same calculation. A revision conflict prevents stale registrations from overwriting a newer counter. The desk reloads on conflict and the lobby retries from fresh state. History, mobile lookups and message recipients use visit identity even when the visible number repeats. No cron job or daily deletion is involved.
+
+## Staff sign-in
+
+The managed build uses the existing Sites gateway. The independent build uses [Access verification](../app/identity.js) on the desk and owner APIs. Authentication precedes the registry lookup. [Manager changes](../app/api/team.js) check current hospital membership, enforce role limits and update the same registry as Super Admin with revision checks against both the registry and the doctor list. No additional tables are needed.

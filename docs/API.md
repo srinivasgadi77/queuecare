@@ -13,6 +13,8 @@ These are same-origin application routes. POST requests use JSON and the listed 
 
 ## Owner and staff
 
+For manager delegation send a desk POST with `action: "team"`, `hospitalId` and `operation: "list"`. The list includes Reception and Doctor memberships, active doctor IDs, `directoryRev` and `deskRev`. Send both revisions and email for `grant` and `revoke`. Grants require role Reception or Doctor. Doctor grants require the integer `doc` ID from this list, which can differ from the visible queue index. A 409 requires reloading the list and confirming the intended change. Manager mutations are logged with the actor and hospital. Access policies are managed separately in Cloudflare.
+
 GET the current admin overview before writing. POST includes its `rev`, an action and target `id` for existing hospitals. Actions are `create`, `edit`, `toggle`, `settings`, `plan`, `grant` and `revoke`. Grant takes an email, role and a doctor index for Doctor accounts. See [directory validation](../app/registry.js).
 
 GET the desk for the selected hospital. The response includes `rev`, `hospitalId`, `role`, visible `docs`, `now` and notification information. For ordinary writes send that revision, the same hospital ID and the zero-based visible doctor index. Doctor accounts are scoped server-side. The following fictional POST body repeats an active call.

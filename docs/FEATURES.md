@@ -69,3 +69,7 @@ Only the platform owner can open the cross-hospital directory. It includes archi
 - **Doctors** lists hospital, room, floor, status, planned duration and arrival lead. Reception can enter a mobile when adding a doctor. Manager or Owner can update the number in the hospital desk settings. Existing profiles may have no number.
 - Dates use IST and represent closure for past visits, start for a current consultation, or registration for waiting and held visits. Older visits missing timestamps appear without a date and are excluded from date searches. Searching a doctor or filtering by hospital narrows the history being counted.
 - Full mobile numbers in Contacts are hidden again after 30 seconds or when the tab goes into the background. Use the owner audit log to review mobile lookups.
+
+## Hospital staff access
+
+Managers open **Staff access** on the hospital desk to grant or revoke Reception and assigned Doctor logins. The list excludes managers, other hospitals and patient data. A copied invitation contains login instructions and a hospital link. Granting access does not send email. Only Super Admin manages managers. See [permissions](SECURITY.md).

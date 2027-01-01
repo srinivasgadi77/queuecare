@@ -2,7 +2,7 @@
 
 **[Complete project guide](docs/README.md)** · [Delivery tracker](docs/ROADMAP.md) · [Required review before changes](AGENTS.md)
 
-Source snapshot from release fcef285. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release 68b8e3f. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 Each doctor’s token sequence restarts daily at midnight IST, skipping active numbers. See [daily token rules](docs/FEATURES.md#daily-token-numbering).
 
@@ -32,4 +32,4 @@ TEST_ANDROID=1 node onboarding.test.mjs
 
 ## Hosting
 
-This project uses React, Vinext, Cloudflare Workers and a D1 binding named DB. The original site uses ChatGPT Sites authentication and environment configuration. A separate deployment needs its own database, migrations and staff identity integration. Do not trust client-provided identity headers. See FRAMEWORK.md for the original starter notes. Git pushes to an external repository do not update the live site.
+This project uses React, Vinext, Cloudflare Workers and a D1 binding named DB. The original site uses ChatGPT Sites authentication and environment configuration. The independent build uses Cloudflare Access email codes. Follow the [staging setup](docs/DEPLOYMENT.md#independent-cloudflare-hosting) to configure Access, D1, migrations and the owner. Managers can delegate Reception and Doctor permissions on their own hospital desk. Do not trust client-provided identity headers. See FRAMEWORK.md for the original starter notes. Git pushes to an external repository do not update the live site.

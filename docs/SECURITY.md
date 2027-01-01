@@ -4,12 +4,12 @@
 
 ## Staff identity
 
-The hosted gateway supplies authenticated user ID and email. [Owner checks](../app/access.js) compare the verified email with `STAFF_EMAIL`. [Hospital access](../app/registry.js) checks the enabled hospital and registered email. Staff sign in using the matching ChatGPT account. A supervisor phone number is contact information only.
+The hosted gateway supplies authenticated user ID and email. [Owner checks](../app/access.js) compare the verified email with `STAFF_EMAIL`. [Hospital access](../app/registry.js) checks the enabled hospital and registered email. Staff use the matching ChatGPT account on the managed site or a verified Cloudflare Access email on an independent deployment. A supervisor phone number is contact information only.
 
 | Role | Allowed scope | Limits |
 | --- | --- | --- |
 | Owner | Hospital directory, staff grants, plans, settings and hospital desks | Demo removal applies only to demo data. |
-| Manager | Hospital queues, doctor management, history, feedback and shared links | Staff grants and the platform directory remain owner-only. |
+| Manager | Hospital queues, doctor management, history, feedback and shared links | Can grant or revoke Reception and Doctor roles only in their own enabled, non-demo hospital. Manager roles and platform directory remain owner-only. |
 | Reception | Register patients, issue tickets, manage queues, call patients and add doctors | Cannot edit or archive doctors, read feedback or toggle shared links. Can display enabled links. |
 | Doctor | Assigned doctor’s queue, calls, holds, breaks and timing | Restricted patient details, no other doctor’s queue or feedback. |
 
@@ -24,7 +24,7 @@ To change a staff role, revoke the prior membership and grant the new one. Revok
 
 ## Independent deployment checks
 
-The current gateway headers are trusted only inside the hosted environment. Before deploying elsewhere, replace the identity boundary. Derive identity from a validated assertion, reject missing or invalid assertions, and strip caller-supplied identity headers. Protect alternate origins as well as the primary hostname. See [Cloudflare’s JWT validation guidance](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/).
+The current gateway headers are trusted only inside the hosted environment. The [independent adapter](../app/identity.js) verifies RS256 Access application assertions with the configured team keys and audience. Use the [staging guide](DEPLOYMENT.md#independent-cloudflare-hosting). Derive identity from a validated assertion, reject missing or invalid assertions, and strip caller-supplied identity headers. Protect alternate origins as well as the primary hostname. See [Cloudflare’s JWT validation guidance](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/).
 
 Before a hospital pilot, test with synthetic data.
 

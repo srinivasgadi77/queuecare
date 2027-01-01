@@ -1,3 +1,4 @@
+import {identity} from '../../identity'
 import {env} from 'cloudflare:workers'
 import {directory,reveal} from '../directory'
 import {staff} from '../../access'
@@ -20,11 +21,11 @@ async function overview(r){
  return reply({...r,hospitals,now})
 }
 export async function GET(req){
- if(!staff(req.headers,env.STAFF_EMAIL))return reply({},403)
+ if(!staff(await identity(req,env),env.STAFF_EMAIL))return reply({},403)
  return overview(await registry(env.DB))
 }
 export async function POST(req){
- if(!staff(req.headers,env.STAFF_EMAIL)||req.headers.get('x-queue')!=='owner')return reply({},403)
+ if(!staff(await identity(req,env),env.STAFF_EMAIL)||req.headers.get('x-queue')!=='owner')return reply({},403)
  const db=env.DB,b=await req.json(),r=await registry(db)
  if(b.action==='contacts'){
   const rows=(await db.prepare('SELECT id,rev,data FROM desk WHERE id<>2 ORDER BY id').all()).results

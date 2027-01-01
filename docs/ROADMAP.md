@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-01 · Hosted version 38 · Source 68b8e3f · Owner approved Manager grants and revocations for local Reception and Doctor accounts and preparation of independent [Access email codes](DEPLOYMENT.md#independent-cloudflare-hosting). Manager changes deployed on the managed site with existing ChatGPT identity. Eleven suites, Android simulation, both builds and a staging Wrangler dry run passed. Signed synthetic API tests passed. Cloudflare provisioning, actual email delivery and device checks remain open.
+
 - 2027-01-01 · Version 37 · Source fcef285 · Added the current IST date to the patient header. Verified the year boundary and a device in another time zone.
 
 - 2027-01-01 · Hosted version 36 · Source 756208c · Automatic audio preparation and a visible On/Off switch for patient calls. Tested automatic playback, blocked-event recovery, repeat calls and deliberate mute in a simulated patient screen. All ten suites, Android simulation and production build passed. Physical iPhone verification remains open.
@@ -31,7 +33,7 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 | Priority | Status | Completion evidence |
 | --- | --- | --- |
 | 1. Patient call reliability | Physical verification pending | On iPhone and Android, confirm audible Telugu then English on first call and recall. Check blocked, muted and stop behavior. Record push results separately with screen locked. |
-| 2. Independent staff sign-in | Proposed replacement for ChatGPT sign-in | Approval recorded, Access email PIN working in staging, unauthorized users denied and public QR flows preserved. |
+| 2. Independent staff sign-in | Implemented for independent builds, staging pending | Approval recorded, Access email PIN working in staging, unauthorized users denied and public QR flows preserved. |
 | 3. Hospital pilot readiness | Review pending | Hospital confirms data retention, consent, staff offboarding, restore rehearsal and missed-call procedure. |
 | 4. WhatsApp | Optional integration, live delivery unverified | Provider configured, test recipient consent recorded and delivery confirmed independently. |
 

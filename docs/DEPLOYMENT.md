@@ -33,15 +33,58 @@ npm run start
 
 Use [database checks](DATABASE.md) to verify the schema. The local server alone cannot establish a trusted staff identity. See [framework notes](../FRAMEWORK.md) for runtime diagnostics.
 
-## Independent Cloudflare hosting — proposed migration
+## Independent Cloudflare hosting
 
-**Status** — Email one-time PIN is the planned staff login. This export still uses [ChatGPT sign-in](../app/login.js). Obtain explicit approval before replacing the existing authentication or hosting setup. The following is a migration plan, not a ready-to-run production deploy.
+The managed site stays on ChatGPT login. The independent build accepts Cloudflare Access email codes through a self-hosted Access application. The steps below prepare a separate staging environment with fictional data. They do not migrate existing accounts, records or QR codes.
 
-1. Prepare a Cloudflare account, a hostname and an isolated staging Worker. [Create a D1 database](https://developers.cloudflare.com/d1/get-started/) for each environment, bind it as `DB` and apply the reviewed SQL files in order. Verify staging before making production changes.
-2. Configure [Access email PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/) for authorized staff. Protect the staff desk, admin pages and both staff APIs. Keep the QR pages, ticket and lobby endpoints, service worker, manifest and required assets available without a staff login. Test each path independently.
-3. Adapt the Worker to [validate Access JWTs](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) including signature, issuer, audience and expiration. Derive identity from validated claims, reject untrusted headers and remove alternate routes around Access. Update login, logout and invitation text. Keep hospital role checks.
-4. Set `STAFF_EMAIL` to the verified platform owner. Store sensitive values through [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Leave WhatsApp disabled for testing. Live sending requires `WA_ENABLED=yes`, `WA_TOKEN`, `WA_PHONE_ID`, `WA_VERSION`, `WA_TEMPLATE`, `WA_LANGUAGE`, an appropriate provider template and consent.
-5. Verify owner access, separate staff accounts and public QR flows on staging. Generate fresh staging QR codes for the staging origin. Recheck push permissions after an origin change. Decide explicitly how existing visits and data will be handled before cutover.
+### 1. Set up authentication before publishing
+
+1. Create a Cloudflare account and add an active zone. Reserve an unused staging hostname such as `staging.example.com`. Use a fresh staging Worker and database. Keep production separate.
+2. In Zero Trust → Integrations → Identity providers add [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/). Create a self-hosted Access application covering the entire staging hostname. Select One-time PIN as its login method and RS256 for application tokens. Set a session duration, for example 12 hours.
+3. Use an Allow policy with individual approved email addresses including the owner, or approved hospital domains for managed mailboxes. Require One-time PIN. Never allow a whole public email provider such as gmail.com. For a new personal address, add it to the Access policy as well as the hospital. Cloudflare verifies email ownership. QSaathi checks hospital membership and permissions on every request. Removing a QSaathi role denies the next request. Remove unused addresses from Access as well.
+4. On that same hostname, configure more specific [public path exceptions](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/) using Bypass for everyone only for patient and public resources. Include `/visit`, `/join`, `/tv`, `/track`, `/lobby`, `/alerts.js`, `/visit.webmanifest`, `/visit-chime.mp3`, `/favicon.svg` and `/_next/static/*`. Test trailing slashes and assets. Keep `/`, `/admin`, `/api` and `/admin/api` protected under the single staff application. Never bypass the entire hostname. Do not enable alternate workers.dev or preview routes.
+5. Copy the team slug from `https://TEAM.cloudflareaccess.com` and [application AUD](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/). The Worker verifies the signed assertion, issuer, audience, expiry, optional not-before time, token type, subject and email. Missing configuration denies staff requests. No OTP or password is stored by QSaathi.
+
+### 2. Build and check staging
+
+Use Node.js 22.13+ and Bash from a clean GitHub checkout. Run the local tests above. Run the following once for a new staging database. Copy its UUID from the output.
+
+```bash
+npx wrangler login
+npx wrangler whoami
+npx wrangler d1 create qsaathi-staging
+```
+
+Replace the four values below. Run this block again after each rebuild. The [configuration helper](../scripts/access-config.mjs) writes only to ignored build output.
+
+```bash
+export ACCESS_TEAM='your-team-slug'
+export ACCESS_AUD='your-64-character-application-audience'
+export D1_ID='your-staging-database-uuid'
+export STAFF_HOST='staging.example.com'
+QSAATHI_ACCESS=1 npm run build
+node scripts/access-config.mjs
+config=dist/server/access.json
+npx wrangler deploy --config "$config" --dry-run
+```
+
+### 3. Initialize and publish staging
+
+Check the account, hostname, empty staging database and Access policies first. Apply all files only to a fresh staging database. For subsequent deployments review and apply only pending migrations. Use the same shell as above.
+
+```bash
+for file in drizzle/*.sql; do
+  npx wrangler d1 execute DB --config "$config" --remote --file "$file" || exit 1
+done
+npx wrangler deploy --config "$config"
+npx wrangler secret put STAFF_EMAIL --config "$config"
+```
+
+Enter the platform owner's email at the secret prompt. Do not include credentials in Git. Staff requests are denied until the owner is configured. Leave WhatsApp disabled on staging. Live messaging requires WA_ENABLED=yes, WA_TOKEN, WA_PHONE_ID, WA_VERSION, WA_TEMPLATE, WA_LANGUAGE, an appropriate template and consent.
+
+### 4. Verify sign-in
+
+Open `/admin` in a private window. Request a code using the owner email, sign in and create a fictional hospital with a manager. Share the copied invitation privately. In a separate browser the manager opens the hospital link, requests a code and uses **Staff access** to add a receptionist and an assigned doctor. Granting a role does not email a code. Verify an unassigned identity cannot open the desk, and that manager access cannot change other managers or hospitals. Confirm revocation with an active session. Test sign-out, expired sessions, private QR links, registration, TV and alerts on fresh devices. Recheck permissions after changing origins. Delay production cutover until all checks pass.
 
 ## Release and rollback
 
