@@ -36,13 +36,15 @@ Estimated wait equals remaining consultation time plus the average consultation 
 
 ## Voice and phone alerts
 
-The first reminder is for **next in line**. A visible visit page attempts a spoken call in **Telugu then English** on each new staff call. The phone uses bundled recordings. The language buttons allow manual playback. **Stop this message** ends one playback. **Mute future calls** persists for this visit in the browser session.
+**Voice alerts** starts **On** with **Both** selected for new visits. Opening the page prepares audio automatically without playing a test. The switch shows the patient’s preference. Browser permission and speaker volume can still affect playback. If a gesture is required, tap the token card once. A blocked alert can retry on that tap, or the patient can use the explicit playback button.
+
+The first reminder is for **next in line**. A visible visit page attempts a spoken call in **Telugu then English** on each new staff call. The phone uses bundled recordings. The language buttons allow manual playback. **Stop this message** ends one playback. Turning **Voice alerts** off mutes future calls for the visit in this browser session. Switching back on while the patient is next or called plays the current alert.
 
 | Staff status | What to do |
 | --- | --- |
 | Pending or no confirmation | Open the correct private QR on the phone, check connectivity and keep the page visible. |
 | Received | The page saw the call. Check for a playback prompt. |
-| Muted | Tap **Unmute & play my call**. |
+| Muted | Switch **Voice alerts** on or tap **Unmute & play my call**. |
 | Blocked | Tap **Play my call** directly. Try a full browser if the scanner opens an embedded view. |
 | Playing | Playback started. Check media volume, Bluetooth output and whether the patient heard it. |
 

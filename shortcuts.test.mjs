@@ -16,8 +16,11 @@ try{
  assert.match(header,/>Sample Hospital</)
  const voice=(language,state)=>renderToStaticMarkup(createElement(Voice,{language,visit:{token:'A-01',state}}))
  assert.match(voice('','called'),/Unmute &amp; play my call/)
- assert.match(voice('','waiting'),/Unmute &amp; test voice/)
- assert.match(voice('en','called'),/Mute future calls/)
+ assert.match(voice('','waiting'),/aria-checked="false"/)
+ const enabled=voice('both','waiting')
+ assert.match(enabled,/role="switch".*aria-checked="true"/)
+ assert.doesNotMatch(enabled,/Enable &amp; test voice|Mute future calls/)
+ assert.match(voice('en','called'),/Play my call/)
  assert.match(voice('te','waiting'),/Telugu and English/)
  const patient={token:'A-01',name:'Test',here:true}
  const doc={q:[patient],held:[],past:[],minutes:10}

@@ -2,7 +2,7 @@
 
 **[Complete project guide](docs/README.md)** · [Delivery tracker](docs/ROADMAP.md) · [Required review before changes](AGENTS.md)
 
-Source snapshot from release 4b47611. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release 756208c. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 Each doctor’s token sequence restarts daily at midnight IST, skipping active numbers. See [daily token rules](docs/FEATURES.md#daily-token-numbering).
 
@@ -18,7 +18,7 @@ Each doctor’s token sequence restarts daily at midnight IST, skipping active n
 - app/api/ and app/track/ — staff and patient routes
 - db/ and drizzle/ — schema and migrations
 
-Use **Call again** on the active token in Reception or Doctor to repeat a call without changing the queue. Voice plays on the patient page. Tap a language once to allow playback and keep the page visible. Locked devices can receive opt-in push alerts.
+Use **Call again** on the active token in Reception or Doctor to repeat a call without changing the queue. Voice plays on the patient page. Voice alerts start on. Keep the page visible and tap the token card once if the browser requires interaction. Locked devices can receive opt-in push alerts.
 
 ## Automated checks
 

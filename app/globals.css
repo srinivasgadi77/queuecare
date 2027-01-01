@@ -100,7 +100,11 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
 @media(max-height:420px){.visit .patientHeader{position:static}}
 .visit .patientVoice{padding:14px 16px;margin-bottom:14px;background:#f2fbf8;border-color:#b6dfd6;color:#105951}
 .patientVoice .line{min-height:28px}
-.patientVoice .line button{padding:4px;font-size:13px}
+.patientVoice .line .voiceSwitch{min-height:44px;padding:3px;font-size:15px;gap:7px}
+.voiceSwitch span{display:flex;align-items:center;width:44px;height:26px;padding:3px;background:#647682;border-radius:14px}
+.voiceSwitch span:after{content:'';height:20px;width:20px;border-radius:50%;background:white}
+.voiceSwitch[aria-checked=true] span{background:#007970;justify-content:flex-end}
+.patientVoice [role=status]{margin:3px 0 10px}
 .patientVoice .voiceChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .patientVoice .voiceChoices button{border:1px solid #9ccdc5;background:white;min-height:44px;font-size:16px}
 .patientVoice .voiceChoices button[aria-pressed=true]{background:#006f66;color:white;border-color:#006f66}

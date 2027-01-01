@@ -135,3 +135,26 @@ await suspended.fallback(clip,()=>completeVoice++,assert.fail)
 assert.equal(completeVoice,2)
 suspended.close()
 console.log('Stalled playback, actual audio progress and suspended context recovery passed')
+
+// Preparing the audio path must never start the announcement on its own.
+const readiness=[]
+let prepared,permitted=false
+const automatic=callAudio({AudioContext:class {
+ constructor(){prepared=this;this.state='suspended'}
+ async resume(){if(permitted)this.state='running'}
+ async close(){this.state='closed'}
+}},state=>readiness.push(state))
+automatic.unlock()
+await Promise.resolve()
+assert.equal(automatic.ready(),false)
+assert.equal(readiness.at(-1),false)
+permitted=true
+automatic.unlock()
+await Promise.resolve()
+assert.equal(readiness.at(-1),true)
+prepared.state='interrupted'
+prepared.onstatechange()
+assert.equal(readiness.at(-1),false)
+automatic.close()
+assert.equal(prepared.onstatechange,null)
+console.log('Automatic audio readiness, gesture recovery and interruption monitoring passed')

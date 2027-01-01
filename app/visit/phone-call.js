@@ -10,14 +10,18 @@ export function shouldSpeak(visit,visible,language,seen){
 }
 
 // Keep a second speech path ready for phones that reject a later media.play().
-export function callAudio(host){
+export function callAudio(host,onReady=()=>{}){
  let context,source,serial=0,timer
  function unlock(){
   try{
    const Engine=host.AudioContext||host.webkitAudioContext
    if(!Engine)return
-   context??=new Engine()
-   if(context.state!=='running')context.resume().catch(()=>{})
+   if(!context){
+    context=new Engine()
+    context.onstatechange=()=>onReady(context?.state==='running')
+   }
+   if(context.state==='running')onReady(true)
+   else context.resume().then(()=>{if(context)onReady(context.state==='running')}).catch(()=>{})
   }catch{}
  }
  function stop(){
@@ -50,5 +54,5 @@ export function callAudio(host){
    },350)
   }catch{if(version===serial){stop();failed()}}
  }
- return {unlock,stop,fallback,ready:()=>context?.state==='running',close(){stop();context?.close().catch(()=>{});context=null}}
+ return {unlock,stop,fallback,ready:()=>context?.state==='running',close(){stop();if(context){context.onstatechange=null;context.close().catch(()=>{});context=null}}}
 }

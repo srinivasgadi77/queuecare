@@ -21,7 +21,7 @@ Use a test hospital and fictional patients. The current hosted version uses Chat
 2. **Open Reception** — Select the hospital, then **Reception**. Bookmark the hospital-specific link ending in `/?hospital=<id>`. Check the hospital name before entering any details.
 3. **Manager or reception** — Add the doctor, room, floor, average consultation time and arrival lead time. The owner can now use **Grant access** to assign a Doctor account to that doctor and a Reception account to the hospital.
 4. **Reception** — Select a doctor and add two test patients. Show each person their own visit QR. For self-registration, a manager or owner opens **Registration & TV** and enables the two shared links.
-5. **Patient** — Scan the private QR. Check the hospital, name, token and room. Tap **Enable & test voice** or **Unmute & test voice** once. Keep the page visible for speech. Enable phone alerts separately for background notifications.
+5. **Patient** — Scan the private QR. Check the hospital, name, token and room. **Voice alerts** defaults to **On**. If the browser needs a gesture, tap the token card once. Keep the page visible for speech. Enable phone alerts separately for background notifications.
 6. **Reception or doctor** — Call the first token. Check the patient page and staff delivery status. **Call again** repeats the current token. **Call next** completes the current visit and starts the next one. Use **Finish visit** to end a consultation without advancing.
 7. **Feedback** — On the completed visit page submit a rating. As Manager or Owner, open the hospital desk, choose the doctor, then **History** and open the rated visit.
 
