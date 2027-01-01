@@ -24,6 +24,36 @@ export function wait(d,i,now){
  return schedule(d,now).remaining+i*d.minutes
 }
 export function token(d,n){return d.code+'-'+String(n).padStart(2,'0')}
+// Calendar day in India, independent of the browser and Worker time zones.
+export const istDay=ms=>new Date(ms+330*minute).toISOString().slice(0,10)
+export const visitDate=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})
+
+// Old tokens were unique for the lifetime of a doctor. Keep that namespace
+// separate from new visit UUIDs, including on old message log entries.
+export const visitId=p=>p.visitId||'legacy:'+p.token
+export const visitRef=p=>p.visitId?{token:p.token,visitId:p.visitId}:{token:p.token}
+
+function issuedToday(d,day){
+ if(d.tokenDay)return d.tokenDay===day?d.n:0
+ // First write after upgrade: continue today's existing sequence, including
+ // closed visits. Older tickets may predate explicit registration timestamps.
+ let last=0
+ for(const p of [...active(d),...d.past]){
+  const issued=p.registeredAt??p.joined??(p.expires?p.expires-1440*minute:p.at)
+  if(issued!=null&&istDay(issued)===day){
+   const n=Number(p.token.split('-')[1])
+   if(Number.isSafeInteger(n))last=Math.max(last,n)
+  }
+ }
+ return last
+}
+
+export function nextNumber(d,now){
+ let n=issuedToday(d,istDay(now))+1
+ const occupied=new Set(active(d).map(p=>p.token))
+ while(occupied.has(token(d,n)))n++
+ return n
+}
 export function roomNumber(value){
  return String(value??'').trim().replace(/^(?:room\b\s*(?:no\.?\s*)?)?[:#\s]*/i,'').trim()
 }
@@ -42,13 +72,14 @@ function notice(d,p,now,old,status){
  if(!p.opt)return
  const i=d.q.indexOf(p), w=wait(d,i,now)
  const info=status||('Position '+(i+1)+(old&&old!==i+1?' (was '+old+')':'')+'. '+(d.until?'Doctor on break until '+time(d.until)+' IST. Approx. '+w+' min wait.':d.pause?'Queue paused. Wait for an update.':'Approx. '+w+' min. Turn around '+time(now+w*minute)+'. '+(w>d.lead?'Arrive by '+time(now+(w-d.lead)*minute):'Please check in now.')))
- d.log.unshift({id:crypto.randomUUID(),at:now,token:p.token,info,state:'Preview'})
+ d.log.unshift({id:crypto.randomUUID(),at:now,visitId:visitId(p),token:p.token,info,state:'Preview'})
  d.log.length=Math.min(300,d.log.length)
 }
 export function sample(now){
  const docs=[doctor('Dr. Ananya Rao','Room 101','A'),doctor('Dr. Vikram Shah','Room 102','B',15)]
  for(const d of docs){
  const names=d.code==='A'?['Arjun Reddy','Priya Sharma','Mohammed Ali','Sneha Patel','Ravi Kumar','Kavya Rao','Vijay Singh','Divya Nair','Rahul Das','Anjali Roy','Naveen Babu']:['Meera Das','Ajay Rao','Kiran Shah']
+ d.tokenDay=istDay(now)
  d.q=names.map((name,i)=>({name,phone:'',opt:i!==3,token:token(d,++d.n),here:i<3}))
  d.current=d.q.shift();d.start=now-3*minute
  d.q.slice().reverse().forEach(p=>notice(d,p,d.start,d.q.indexOf(p)+2))
@@ -90,10 +121,14 @@ export function change(s,b,now){
  d.archived=now
  return
  }
- const old=d.q.slice(),p=[...old,...d.held,...(d.current?[d.current]:[])].find(x=>x.token===b.token)
+ const old=d.q.slice()
+ const p=active(d).find(x=>x.token===b.token&&(b.visitId===undefined||visitId(x)===b.visitId))
+ if(p&&b.visitId===undefined&&d.past.some(x=>x.token===p.token)){
+  throw Error('This token has been reused. Reload the page and select the visit again.')
+ }
  const remove=()=>{check(p&&p!==d.current,'Patient is no longer waiting');d.q=d.q.filter(x=>x!==p);d.held=d.held.filter(x=>x!==p)}
  if(a==='recall'){
- check(!d.pause&&d.current&&d.current.token===b.token,'Check the current patient and resume the queue first.')
+ check(!d.pause&&d.current&&d.current===p,'Check the current patient and resume the queue first.')
  check(!d.current.recalledAt||now-d.current.recalledAt>=10000,'Please wait 10 seconds between calls.')
  d.current.callId=crypto.randomUUID()
  d.current.recalledAt=now
@@ -105,7 +140,11 @@ export function change(s,b,now){
  check(name&&(!phone||/^[6-9]\d{9}$/.test(phone))&&(!b.opt||phone),'Enter a name and a valid Indian mobile for WhatsApp')
  check(![...d.q,...d.held,d.current].some(x=>x&&x.phone===phone&&x.name.toLowerCase()===name.toLowerCase()),'Patient already registered')
  check(d.q.length<100,'Queue full')
- d.q.push({...ticket(now,s.hospitalId),registeredAt:now,...(b.self?{joined:now}:{}),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,++d.n)})
+ const day=istDay(now)
+ check(!d.tokenDay||day>=d.tokenDay,'Registration date changed. Refresh the queue.')
+ d.n=nextNumber(d,now)
+ d.tokenDay=day
+ d.q.push({...ticket(now,s.hospitalId),visitId:crypto.randomUUID(),registeredAt:now,...(b.self?{joined:now}:{}),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,d.n)})
  }else if(a==='next'||a==='finish'){
  check(!d.pause,'Resume first')
  if(a==='next'){check(d.q.length,'Nobody waiting');d.q[0].here=true}
@@ -132,7 +171,11 @@ export function change(s,b,now){
  else if(a==='here'){check(old.includes(p),'Patient is no longer waiting');p.here=!p.here;return}
  else if(a==='stop'){check(p,'Missing patient');p.opt=false;return}
  else if(a==='update'){check(old.includes(p),'Patient is no longer waiting');notice(d,p,now);return}
- else if(a==='reset'){check(!d.current&&!d.q.length&&!d.held.length,'Finish active entries first');d.log=[];d.past=[];return}
+ else if(a==='reset'){
+  check(!d.current&&!d.q.length&&!d.held.length,'Finish active entries first')
+  if(!d.tokenDay){d.n=issuedToday(d,istDay(now));d.tokenDay=istDay(now)}
+  d.log=[];d.past=[];return
+ }
  else check(a==='settings','Invalid action')
  d.q.forEach((x,i)=>{const prev=old.indexOf(x);if(i!==prev||['finish','pause','resume','break','delay','settings'].includes(a))notice(d,x,now,prev+1)})
 }
@@ -159,9 +202,9 @@ export function visitAction(s,key,action,duration,now){
  for(const [doc,d] of s.docs.entries()){
  const p=[...d.q,...d.held].find(p=>p.key===key&&p.expires>now)
  if(!p)continue
- if(action==='arrive'&&p.expected&&d.held.includes(p))return {doc,token:p.token,action:'return'}
- if(action==='late'&&d.q.includes(p)&&lateOptions.includes(duration))return {doc,token:p.token,action,duration}
- if(action==='cancel')return {doc,token:p.token,action}
+ if(action==='arrive'&&p.expected&&d.held.includes(p))return {doc,...visitRef(p),action:'return'}
+ if(action==='late'&&d.q.includes(p)&&lateOptions.includes(duration))return {doc,...visitRef(p),action,duration}
+ if(action==='cancel')return {doc,...visitRef(p),action}
  }
  return null
 }

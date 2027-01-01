@@ -38,3 +38,7 @@ Before a hospital pilot, test with synthetic data.
 The owner approved consolidated access for hospital operations. The server checks the owner on every listing and every mobile reveal. Staff roles have no cross-hospital directory access. The directory returns masked numbers, excludes private ticket keys, feedback, and subscriptions, and records each successful reveal in the existing owner event log with time, hospital, contact type and doctor code. The log holds the last 250 events and omits names and numbers from lookup descriptions.
 
 Normal desk permissions still apply. Managers and the owner can maintain doctor mobiles in their hospital settings. The desk excludes stored doctor mobiles from Reception and Doctor responses. Public board, TV and ticket responses do not include them.
+
+## Reused tokens
+
+Printed tokens can repeat every day. They do not establish patient identity or grant access. Internal visit IDs are also not credentials. For support, verify the correct hospital, doctor, date and visit before viewing a phone number or reissuing a QR link. Public links retain their existing authorization and expiry rules.

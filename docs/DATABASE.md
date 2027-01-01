@@ -38,3 +38,9 @@ Back up securely before migrations or history cleanup. Verify restore in isolati
 ## Contact storage
 
 Doctor documents may include `mobile` and new visits record `registeredAt` in epoch milliseconds. Both fields are optional on earlier data. No SQL migration is required. The owner directory reads existing desk documents on demand and groups matching records in memory. Pagination limits response size, but a directory request still reads all hospital desks. Monitor query costs and response times as the hospital count grows. A reveal checks desk revision and writes to the bounded registry event list before returning the phone.
+
+## Daily counter and visit identity
+
+The doctor JSON stores `tokenDay` (YYYY-MM-DD in India) and `n` (last issued number for that day). Registration writes the counter and queue entry in one revision-checked desk update. The first allocation on an older desk uses retained registration timestamps, falling back to self-registration time, original ticket lifetime estimates or closure time when needed. Earlier history that was already deleted cannot be reconstructed.
+
+Each new visit has a permanent random `visitId` distinct from its expiring QR key and per-call IDs. A message log entry carries the same visit ID. Legacy visits and messages use a doctor-scoped `legacy:` prefix plus the previously unique historical token. The migration is lazy and requires no SQL schema changes. Never join history by display token alone.

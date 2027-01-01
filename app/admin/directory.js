@@ -1,9 +1,9 @@
-import {roomLabel,atTime} from '../model.js'
+import {roomLabel,atTime,visitId,istDay} from '../model.js'
 
 const pageSize=12
 const normalize=value=>String(value||'').trim().replace(/\s+/g,' ').toLowerCase()
 const mask=phone=>phone?'•••••• '+phone.slice(-4):''
-const dateIST=t=>t?new Date(t+19800000).toISOString().slice(0,10):''
+const dateIST=t=>t?istDay(t):''
 function matches(name,phone,query){
  if(normalize(name).includes(query))return true
  const digits=query.replace(/[ +()-]/g,'').replace(/^91(?=\d{10}$)/,'')
@@ -35,9 +35,9 @@ export function directory(rows,hospitals,filter,now){
     const at=p.at||(p===d.current&&(d.startedAt||d.start))||p.registeredAt||p.joined||null
     if(filter.date&&dateIST(at)!==filter.date)return
     if(!doctorMatch&&!matches(p.name,p.phone,search))return
-    const key=p.phone?JSON.stringify([normalize(p.name),p.phone]):id+'-'+p.token
+    const key=p.phone?JSON.stringify([normalize(p.name),p.phone]):id+'-'+visitId(p)
     if(!people.has(key))people.set(key,{name:p.name,masked:mask(p.phone),history:[]})
-    people.get(key).history.push({...info,at,status,token:p.token,ref:{...ref,token:p.token}})
+    people.get(key).history.push({...info,at,status,token:p.token,ref:{...ref,token:p.token,visitId:visitId(p)}})
     visits++
    }
    if(d.current)add(d.current,'In consultation')
@@ -71,7 +71,7 @@ export async function reveal(db,r,ref,reply){
  const s=JSON.parse(row.data),d=s.docs.find(x=>x.code===ref.code)
  if(!d||s.demo)return reply({},404)
  const patient=ref.token!==undefined
- const phone=patient?[d.current,...d.q,...d.held,...d.past].find(p=>p&&p.token===ref.token)?.phone:d.mobile
+ const phone=patient?[d.current,...d.q,...d.held,...d.past].find(p=>p&&p.token===ref.token&&visitId(p)===ref.visitId)?.phone:d.mobile
  if(!phone)return reply({},404)
  // Record the lookup without retaining a name, mobile number or private link.
  r.events.unshift({at:Date.now(),hospital:h.name,action:'Viewed '+(patient?'patient':'doctor')+' mobile · '+d.code})

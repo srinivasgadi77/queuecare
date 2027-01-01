@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-01 · Hosted version 35 · Source 4b47611 · Owner approved daily per-doctor numbering in IST, preserving active tokens, links and history. Added independent visit IDs and dated History rows. Verified by [daily tests](../daily.test.mjs), in-memory API regression tests, a simulated reception screen, the Android test path and production build. No live patient records were used for testing.
+
 - 2027-01-01 · Hosted version 34 · Source d63c942 · Owner approved the cross-hospital Contacts screen for administration. Added doctor mobiles, masked lookups, audit events and grouped visit history. Fixed duplicate doctor edits, stale desk reads and invalid patient actions. All nine suites, Android simulation, component checks and build passed. Live owner records were not used for testing.
 
 - 2027-01-01 · Hosted version 33 · Source 5ac1142 · Owner requested the QSaathi product name across staff and patient screens, invitations, notifications and installation labels. Existing host, repository URL and QR links retained. All eight suites, Android test path and build passed. Device verification remains open.

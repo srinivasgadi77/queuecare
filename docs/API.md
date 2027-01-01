@@ -18,7 +18,7 @@ GET the current admin overview before writing. POST includes its `rev`, an actio
 GET the desk for the selected hospital. The response includes `rev`, `hospitalId`, `role`, visible `docs`, `now` and notification information. For ordinary writes send that revision, the same hospital ID and the zero-based visible doctor index. Doctor accounts are scoped server-side. The following fictional POST body repeats an active call.
 
 ```json
-{"action":"recall","hospitalId":3,"rev":17,"doc":0,"token":"A-19"}
+{"action":"recall","hospitalId":3,"rev":17,"doc":0,"token":"A-19","visitId":"<visit-id-from-current>"}
 ```
 
 | Actions | Other inputs and effects |
@@ -30,6 +30,10 @@ GET the desk for the selected hospital. The response includes `rev`, `hospitalId
 | `ticket`, `here`, `hold`, `return`, `cancel`, `stop`, `update` | Target a token. Stop disables WhatsApp updates. |
 | `links`, `reset`, `clear` | Toggle shared links, clear a doctor’s history or remove demo data. Check permissions before use. |
 | `reminders` | Separate dispatch check with hospitalId. No doctor index or revision required. |
+
+### Selecting a visit
+
+For actions targeting a token, send the selected row’s `visitId` with its token whenever provided. A conflicting visit ID fails. A token-only request for a reused number is rejected when ambiguous. Reload the desk and reselect the row. The staff desk revision still applies. Private patient requests continue to use only their visit key. Pass Contacts references through unchanged, including the visit ID for patient lookups.
 
 ## Patient and lobby requests
 

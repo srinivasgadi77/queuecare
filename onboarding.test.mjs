@@ -265,3 +265,56 @@ assert.match(audit.action,/Viewed patient mobile/)
 assert(!JSON.stringify(audit).includes(direct.phone))
 assert.equal((await contacts({hospital:'3',doctor:'4-A'})).total,0)
 console.log('Owner-only contacts, masked results, audited reveals and doctor mobile privacy passed')
+
+// Exercise two real registration paths across midnight using only the in-memory DB.
+// Keep the first QR valid for feedback when its printed number is issued again.
+const realClock=Date.now,previousFetch=globalThis.fetch
+try{
+ const boundary=(Math.floor((realClock()+19800000)/86400000)+2)*86400000-19800000
+ let clock=boundary-30000
+ Date.now=()=>clock
+ const outbox=[]
+ Object.assign(globalThis.testEnv,{WA_TOKEN:'test',WA_ENABLED:'yes',WA_PHONE_ID:'test',WA_VERSION:'test',WA_TEMPLATE:'test',WA_LANGUAGE:'test'})
+ globalThis.fetch=async (url,options)=>{
+  outbox.push(JSON.parse(options.body).to)
+  return Response.json({messages:[{id:'test'}]})
+ }
+ const shared=await manage('links')
+ const register=async(name,phone,rev,expected=200)=>call(desk,'reception',{action:'add',doc:0,hospitalId:3,name,phone,opt:true,rev},expected)
+ const beforeDay=await register('Night visit','9000000011',shared.rev)
+ const night=beforeDay.docs[0].q[0]
+ assert.equal(night.token,'B-01')
+ await manage('next')
+ const closed=await manage('finish')
+ clock=boundary
+ const newDay=await register('Day visit','9000000022',closed.rev)
+ const morning=newDay.docs[0].q[0]
+ assert.equal(morning.token,night.token)
+ assert.notEqual(morning.visitId,night.visitId)
+ assert.equal(outbox.at(-1),'919000000022')
+ assert.equal(newDay.docs[0].log[0].visitId,morning.visitId)
+ await register('Stale desk','9000000033',closed.rev,409)
+ const self=await call(lobby,'',{...patient,key:shared.joinKey,name:'Walk in',phone:'9000000044'})
+ assert.equal((await call(track,'',{action:'status',key:self.key})).token,'B-02')
+ const previous=await call(track,'',{action:'feedback',key:night.key,sub:{rating:5,comment:'Night only'}})
+ assert(previous.submitted)
+ assert.equal((await call(track,'',{action:'status',key:morning.key})).patientName,'Day visit')
+ const results=await contacts({hospital:'3'})
+ for(const visit of [night,morning]){
+  const match=results.rows.find(x=>x.ref.visitId===visit.visitId)
+  assert.equal((await revealPhone(match.ref)).phone,visit.phone)
+ }
+ const fresh=await call(desk,'manager')
+ assert.equal(fresh.docs[0].past.find(x=>x.visitId===night.visitId).feedback.comment,'Night only')
+ assert(!fresh.docs[0].q[0].feedback)
+ const lookup=(visitId,expected)=>call(desk,'reception',{action:'ticket',doc:0,hospitalId:3,rev:fresh.rev,token:morning.token,visitId},expected)
+ await lookup(night.visitId,400)
+ assert.equal((await lookup(morning.visitId,200)).docs[0].q[0].key,morning.key)
+ const consult=await manage('next')
+ assert.equal(consult.docs[0].current.visitId,morning.visitId)
+ const repeat=await call(desk,'doctor',{action:'recall',doc:0,hospitalId:3,rev:consult.rev,token:morning.token,visitId:morning.visitId})
+ assert.equal(repeat.docs[0].current.visitId,morning.visitId)
+ assert(!repeat.docs[0].current.key)
+ assert.equal(outbox.at(-1),'919000000022')
+ console.log('Midnight desk, self-registration, stale writes, private tickets, feedback, contacts, message targeting and doctor recall passed')
+}finally{Date.now=realClock;globalThis.fetch=previousFetch}

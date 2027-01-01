@@ -31,6 +31,10 @@ Open [Super Admin](https://queuecare-desk-sg29.waxypause4.chatgpt.site/admin) an
 
 See [directory rules](FEATURES.md#contacts) for how the app estimates patient counts.
 
+## Daily tokens
+
+Each doctor starts a fresh sequence at midnight IST. No staff action is needed. A token can appear in History on several days, so check the date beside it. Never clear history to restart numbering. See [daily numbering](FEATURES.md#daily-token-numbering).
+
 ## Common problems
 
 | Symptom | First check |

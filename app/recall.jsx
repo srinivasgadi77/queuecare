@@ -1,6 +1,6 @@
 "use client"
 import {PhoneCall,QrCode} from 'lucide-react'
-import {time} from './model'
+import {time,visitRef} from './model'
 
 export function callLabel(patient,d,now){
  const labels={
@@ -20,10 +20,10 @@ export default function Recall({d,busy,run,now,showQR}){
  const recent=patient.recalledAt&&now-patient.recalledAt<10000
  return <div className="recall">
  <div className="recallTools">
- <button type="button" disabled={busy||!!d.pause||!!recent} onClick={()=>run('recall',{token:patient.token})}>
+ <button type="button" disabled={busy||!!d.pause||!!recent} onClick={()=>run('recall',visitRef(patient))}>
  <PhoneCall/>Call {patient.token} again
  </button>
- {showQR&&<button type="button" disabled={busy} onClick={()=>run('ticket',{token:patient.token})}><QrCode/>Visit QR</button>}
+ {showQR&&<button type="button" disabled={busy} onClick={()=>run('ticket',visitRef(patient))}><QrCode/>Visit QR</button>}
  </div>
  <small role="status">{patient.recalledAt?time(patient.recalledAt)+' · ':''}{callLabel(patient,d,now)}</small>
  </div>

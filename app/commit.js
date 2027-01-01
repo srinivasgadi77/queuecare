@@ -1,6 +1,6 @@
 import {env} from 'cloudflare:workers'
 import {dispatch} from './notifications'
-import {active,status,change} from './model'
+import {active,status,change,visitId} from './model'
 export const live=()=>!!(env.WA_TOKEN&&env.WA_PHONE_ID&&env.WA_VERSION&&env.WA_TEMPLATE&&env.WA_LANGUAGE&&env.WA_ENABLED==='yes')
 async function save(s,registryRev){
  const check=registryRev===undefined?'':' AND EXISTS(SELECT 1 FROM registry WHERE id=1 AND rev=?)'
@@ -34,7 +34,12 @@ export async function commit(s,b,now,origin,registryRev){
  }
  if(jobs.length){
  const patients=[...d.q,...d.held,...d.past,d.current]
- for(let i=0;i<jobs.length;i+=5)await Promise.all(jobs.slice(i,i+5).map(m=>{if(Date.now()>now+49000){m.state='Unconfirmed';return}return send(m,patients.find(p=>p?.token===m.token))}))
+ for(let i=0;i<jobs.length;i+=5)await Promise.all(jobs.slice(i,i+5).map(m=>{
+  if(Date.now()>now+49000){m.state='Unconfirmed';return}
+  const recipient=patients.find(p=>p&&visitId(p)===m.visitId)
+  if(!recipient?.phone){m.state='Failed';return}
+  return send(m,recipient)
+ }))
  s.lock=0
  if(!await save(s))return {conflict:true}
  }

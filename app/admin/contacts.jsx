@@ -45,7 +45,7 @@ function Person({record:p}){
    <div><b>{last.token} · {last.status}</b><small>{stamp(last.at)}</small></div>
   </div>
   <details><summary>Visit history ({p.history.length})</summary>
-   {p.history.map(v=><div className="contactLine historyLine" key={v.ref.hospital+'-'+v.token}>
+   {p.history.map(v=><div className="contactLine historyLine" key={v.ref.hospital+'-'+v.ref.visitId}>
     <span>{stamp(v.at)}</span><span>{v.doctor} · {v.hospital}</span><span>{v.token} · {v.status}</span>
    </div>)}
   </details>
@@ -95,7 +95,7 @@ export default function Contacts({hospitals}){
     <div className="contactLine contactHead"><span>{doctors?'Doctor':'Patient'} & mobile</span><span>{doctors?'Hospital & room':'Latest doctor & hospital'}</span><span>{doctors?'Availability':'Latest visit · IST'}</span></div>
     {result.rows.map(r=>doctors?<div className="contactLine contactItem" key={r.ref.hospital+'-'+r.ref.code}>
      <div><b>{r.doctor}</b><Mobile record={r}/></div><div>{r.hospital}<small>{r.room}</small></div><div>{r.state}<small>{r.minutes} min per visit · Arrive {r.lead} min early</small></div>
-    </div>:<Person key={r.ref.hospital+'-'+r.ref.token} record={r}/>)}
+    </div>:<Person key={r.ref.hospital+'-'+r.ref.visitId} record={r}/>)}
     <div className="adFlex adFoot"><small>{result.total} results · Page {result.page+1} of {result.pages}</small><div className="adPair">
      <button disabled={!result.page} onClick={()=>change({page:result.page-1})}>Previous</button>
      <button disabled={result.page+1>=result.pages} onClick={()=>change({page:result.page+1})}>Next</button>

@@ -38,3 +38,7 @@ flowchart LR
 ## Owner contact flow
 
 [Contacts](../app/admin/contacts.jsx) requests paged, masked data separately from the dashboard through the owner API. [Directory logic](../app/admin/directory.js) applies filters, groups visits and checks the desk revision again before revealing a number. A reveal increments the registry revision. The admin dashboard reloads when leaving Contacts.
+
+## Daily allocation
+
+Both the desk and self-registration use [the queue model](../app/model.js) to determine the next available number for the server's IST day. The client preview uses the same calculation. A revision conflict prevents stale registrations from overwriting a newer counter. The desk reloads on conflict and the lobby retries from fresh state. History, mobile lookups and message recipients use visit identity even when the visible number repeats. No cron job or daily deletion is involved.

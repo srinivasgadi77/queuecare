@@ -6,9 +6,9 @@ import {Ticket,Doctor} from './doctor'
 import {QrCode} from 'lucide-react'
 import {useState,useEffect,useRef} from 'react'
 import {Activity,LayoutList,History,Settings2,Plus,Clock3,Users,Pause,Play,Check,MessageCircle,Search,Ellipsis,X,ChevronsUpDown,Stethoscope,Send,Timer,CalendarDays,UserRoundCheck,CheckCheck} from 'lucide-react'
-import {atTime,schedule,breaks,wait,time,minute,token,roomLabel,roomNumber} from './model'
+import {atTime,schedule,breaks,wait,time,minute,token,nextNumber,visitId,visitRef,visitDate,roomLabel,roomNumber} from './model'
 export default function Page(){
- const [s,S]=useState(),[idx,I]=useState(0),[view,V]=useState('Queue'),[tab,T]=useState('Waiting'),[query,Q]=useState(''),[modal,M]=useState(''),[id,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[now,N]=useState(0)
+ const [s,S]=useState(),[idx,I]=useState(0),[view,V]=useState('Queue'),[tab,T]=useState('Waiting'),[query,Q]=useState(''),[modal,M]=useState(''),[selection,P]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[now,N]=useState(0)
  const reads=useRef(0),lock=useRef(false),offset=useRef(0),dialog=useRef()
  function api(){return '/api'+location.search}
  function receive(x){reads.current++;if(x.role==='Doctor')V('Doctor');offset.current=x.now-Date.now();N(x.now);S(x);I(prev=>x.docs[prev]?prev:0)}
@@ -45,14 +45,14 @@ export default function Page(){
  return()=>clearInterval(timer)
  },[s?.hospitalId])
  useEffect(()=>{if(modal){dialog.current?.showModal();if(modal==='Add patient')dialog.current?.querySelector('input[name=name]')?.focus()}else dialog.current?.close()},[modal])
- function open(m,p){E('');M(m);P(p?.token||'');lock.current=!!m}
+ function open(m,p){E('');M(m);P(p?visitRef(p):null);lock.current=!!m}
  function switchTo(v,i=idx){V(v);Q('');const params=new URLSearchParams(location.search);if(v==='Doctor')params.set('doctor',i);else params.delete('doctor');history.replaceState(null,'',portal+'?'+params)}
  function home(i){I(i);T('Waiting');switchTo(view==='Doctor'?'Doctor':'Queue',i)}
  async function run(action,data={}){
  if(busy)return
  B(true);reads.current++;lock.current=true;E('')
  try{
- const r=await fetch(api(),{method:'POST',headers:{'content-type':'application/json','x-queue':'desk'},body:JSON.stringify({action,doc:idx,rev:s.rev,hospitalId:s.hospitalId,token:id,...data})})
+ const r=await fetch(api(),{method:'POST',headers:{'content-type':'application/json','x-queue':'desk'},body:JSON.stringify({action,doc:idx,rev:s.rev,hospitalId:s.hospitalId,...selection,...data})})
  if(await denied(r))return
  const x=await r.json()
  if(!r.ok){if(r.status===409){open('');B(false);await refresh()}E(x.error);return}
@@ -60,7 +60,7 @@ export default function Page(){
  if(['clear','doctor','add','return'].includes(action))home(action==='doctor'?x.docs.length-1:idx)
  if(action==='clear'||action==='archive')home(0)
  if(action==='ticket'||action==='add'){
- const doc=x.docs[idx];open('Visit QR code',action==='add'?doc.q.at(-1):[...doc.q,...doc.held,doc.current].find(a=>a?.token===(data.token||id)))
+ const doc=x.docs[idx];open('Visit QR code',action==='add'?doc.q.at(-1):[...doc.q,...doc.held,doc.current].find(a=>a&&visitId(a)===visitId(data.token?data:selection)))
  }
  if(x.failures)E('Queue updated. Some phone alerts could not be confirmed.')
  return true
@@ -87,12 +87,12 @@ export default function Page(){
  <div className="panel pad"><h2>Add the first doctor</h2><p>0 of {s.limit} doctor slots used. Add a doctor to start registering patients.</p>
  <form onSubmit={form('doctor')}>{inputs()}<button className="primary" disabled={busy}><Plus/>Add doctor</button></form>
  {error&&<p role="alert" className="warn">{error}</p>}</div></main></>
- const d=atTime(s.docs[idx]||s.docs[0],now),c=d.current,next=d.q[0],p=[...d.q,...d.held,...d.past,c].find(x=>x?.token===id)
+ const d=atTime(s.docs[idx]||s.docs[0],now),c=d.current,next=d.q[0],p=[...d.q,...d.held,...d.past,c].find(x=>x&&selection&&visitId(x)===visitId(selection))
  const {late,remaining}=schedule(d,now),indefinite=d.pause&&!d.until,seconds=Math.ceil((d.until-now)/1000)
  const elapsed=c?Math.floor(((d.pause||now)-d.start)/minute):0
  const rows=(view==='History'?d.past:tab==='Waiting'?d.q:d.held).filter(x=>(x.name+' '+x.token+' '+x.phone).toLowerCase().includes(query.toLowerCase()))
- const messages=modal==='Patient'?d.log.filter(m=>m.token===id):d.log
- const feed=list=>list.map(m=><article key={m.id}><div className="line"><strong>{m.token}</strong><small>{time(m.at)}</small></div><p>{m.info}</p><small className={m.state==='Preview'||m.state==='Accepted'?'green':'warn'}><CheckCheck size={15}/>{m.state==='Preview'?'Preview only':m.state}</small></article>)
+ const messages=modal==='Patient'?d.log.filter(m=>p&&visitId(m)===visitId(p)):d.log
+ const feed=list=>list.map(m=><article key={m.id}><div className="line"><strong>{m.token}</strong><small>{visitDate(m.at)} · {time(m.at)}</small></div><p>{m.info}</p><small className={m.state==='Preview'||m.state==='Accepted'?'green':'warn'}><CheckCheck size={15}/>{m.state==='Preview'?'Preview only':m.state}</small></article>)
  const clinical=view==='Doctor'||s.role==='Doctor',manager=['Owner','Manager'].includes(s.role)
  const addDoc=modal==='Add doctor'
  return <><header><nav><b><i><Activity/></i>QSaathi</b>{['Queue','Doctor','History','WhatsApp'].map((v,j)=>s.role==='Doctor'&&j!==1?null:<button key={v} className={v===view?'active':''} onClick={()=>switchTo(v)}>{[<LayoutList/>,<Stethoscope/>,<History/>,<MessageCircle/>][j]}{j===0?'Reception':j===3?'Messages':v}</button>)}<span className="spacer"/><small className="clock"><Clock3/>{time(now)} IST</small>{s.role==='Owner'&&<a href="/admin" className="ownerLink">Super Admin</a>}{!clinical&&manager&&<button className="avatar"  onClick={()=>open('Settings')} title="Reception settings">RE</button>}</nav></header>
@@ -103,17 +103,17 @@ export default function Page(){
  {s.lock>now&&<p>Sending updates. Queue changes will resume shortly.</p>}
   {d.until>0?<div className="breaknote"><strong>Doctor on break until {time(d.until)} IST · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')} left</strong><p>The queue resumes automatically. {c?'The current visit stays open. ':''}Patients keep their places.</p></div>:d.pause?<div className="breaknote">Paused until you select Resume now. Arrival estimates are on hold.</div>:late>0?<div className="breaknote"><strong>Consultation running longer · {remaining} min estimated left</strong><p>We extend the estimate in 5-minute steps until you finish this visit. The next patient is never called automatically.</p></div>:null}
  {view==='Queue'&&<section>
- <div className="current"><label><span className="dot"/>{d.until?'ON BREAK':d.pause?'PAUSED':c?'IN CONSULTATION':'AVAILABLE'}</label><h2>{c?<><em>{c.token}</em>{c.name}</>:'Ready for a patient'}</h2><div className="line">{c&&<><small><Clock3/>{elapsed} min elapsed{d.extra?' · +'+d.extra+' min delay':''}</small><button disabled={busy||!!d.pause} onClick={()=>run('delay')}>+5 min</button></>}</div>{c&&<Recall key={c.token} {...{d,busy,run,now}} showQR/>}</div>
+ <div className="current"><label><span className="dot"/>{d.until?'ON BREAK':d.pause?'PAUSED':c?'IN CONSULTATION':'AVAILABLE'}</label><h2>{c?<><em>{c.token}</em>{c.name}</>:'Ready for a patient'}</h2><div className="line">{c&&<><small><Clock3/>{elapsed} min elapsed{d.extra?' · +'+d.extra+' min delay':''}</small><button disabled={busy||!!d.pause} onClick={()=>run('delay')}>+5 min</button></>}</div>{c&&<Recall key={visitId(c)} {...{d,busy,run,now}} showQR/>}</div>
  <svg className="pulse" viewBox="0 0 220 130"><path d="M0 75H60L71 58 83 87 101 13 119 117 134 50 146 75H220" fill="none" stroke="currentColor" strokeWidth="2.5"/></svg>
  <div className="count"><label><Users/>WAITING</label><h2>{d.q.length}</h2><small>{next?'Next up · '+next.token:'No one waiting'}</small></div>
  <div className="actions"><button disabled={busy||!!d.pause||!next} onClick={()=>!c&&next?.here?run('next'):open('Call next patient')}><UserRoundCheck/>{next?'Call '+next.token:'Call next'}</button>{c&&<button disabled={busy||!!d.pause} onClick={()=>open('Finish visit')}><Check/>Finish visit</button>}</div>
  </section>}
  {clinical?<Doctor {...{d,now,busy,open,run}}/>:<div className={view==='Queue'?'grid':''}>
  {view!=='WhatsApp'&&<div className="panel"><div className="line bar">{view==='Queue'?['Waiting','On hold'].map((t,j)=><button key={t} className={tab===t?'active':''} onClick={()=>{T(t);Q('')}}>{t} <u>{j?d.held.length:d.q.length}</u></button>):<b>Closed visits ({d.past.length})</b>}<span className="spacer"/><div className="search"><Search/><input placeholder="Search patients" value={query} onChange={e=>Q(e.target.value)}/></div></div>
- <div className="scroll"><table><thead><tr>{(view==='History'?['Token','Patient','Outcome','Time']:tab==='Waiting'?['Pos.','Token','Patient','Est. wait','Est. turn','Status','QR']:['Token','Patient','Action']).map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>
- {rows.map(x=>{const i=d.q.indexOf(x),w=wait(d,i,now);return <tr key={x.token} onClick={()=>open('Patient',x)}>
- {i>=0&&<td>{i+1}</td>}<td><em>{x.token}</em></td><td><button className="name">{x.name}{x.opt&&<MessageCircle size={15}/>}</button>{x.expected&&<small>Late · expected {time(x.expected)}</small>}</td>
- {view==='History'?<><td>{x.status}{manager&&x.feedback&&<small className="green">★ {x.feedback.rating}/5 · View</small>}</td><td>{time(x.at)}</td></>:i<0?<td><button>Manage</button></td>:<><td>{indefinite?'—':w?w+' min':'Now'}</td><td>{indefinite?'—':time(now+w*minute)}</td><td>{x.here?<span className="arrived">Arrived</span>:<button className="away" disabled={busy} aria-label={'Check in '+x.token} onClick={e=>{e.stopPropagation();run('here',{token:x.token})}}>Check in</button>}</td><td className="quickQR"><button title="Show visit QR code" aria-label={'QR for '+x.token} disabled={busy} onClick={e=>{e.stopPropagation();run('ticket',{token:x.token})}}><QrCode/></button></td></>}</tr>})}
+ <div className="scroll"><table><thead><tr>{(view==='History'?['Token','Patient','Outcome','Closed (IST)']:tab==='Waiting'?['Pos.','Token','Patient','Est. wait','Est. turn','Status','QR']:['Token','Patient','Action']).map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>
+ {rows.map(x=>{const i=d.q.indexOf(x),w=wait(d,i,now);return <tr key={visitId(x)} onClick={()=>open('Patient',x)}>
+ {i>=0&&<td>{i+1}</td>}<td><em>{x.token}</em>{view==='History'&&<small>{visitDate(x.registeredAt??x.joined??x.at)}</small>}</td><td><button className="name">{x.name}{x.opt&&<MessageCircle size={15}/>}</button>{x.expected&&<small>Late · expected {time(x.expected)}</small>}</td>
+ {view==='History'?<><td>{x.status}{manager&&x.feedback&&<small className="green">★ {x.feedback.rating}/5 · View</small>}</td><td>{visitDate(x.at)}<small>{time(x.at)}</small></td></>:i<0?<td><button>Manage</button></td>:<><td>{indefinite?'—':w?w+' min':'Now'}</td><td>{indefinite?'—':time(now+w*minute)}</td><td>{x.here?<span className="arrived">Arrived</span>:<button className="away" disabled={busy} aria-label={'Check in '+x.token} onClick={e=>{e.stopPropagation();run('here',visitRef(x))}}>Check in</button>}</td><td className="quickQR"><button title="Show visit QR code" aria-label={'QR for '+x.token} disabled={busy} onClick={e=>{e.stopPropagation();run('ticket',visitRef(x))}}><QrCode/></button></td></>}</tr>})}
  </tbody></table></div>{!rows.length&&<p className="empty">{query?'No matching patients':'No patients here yet'}</p>}</div>}
  {view!=='History'&&<aside className="panel"><div className="line bar"><MessageCircle className="green"/><b>WhatsApp {view==='Queue'?'updates':'log'}</b><span className="spacer"/><button className="demo" onClick={()=>open('Messaging')}>{s.live?'Live':'Preview'}</button></div>
  <div className="feed">{feed(view==='Queue'?messages.slice(0,3):messages)}{!messages.length&&<p className="empty">No updates yet</p>}</div>
@@ -121,7 +121,7 @@ export default function Page(){
  </div>}</main>
  <dialog className={modal==='Registration & TV'?'poster':''} ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)open('')}}><div className="hospitalName">{s.hospital}</div><div className="line"><h2>{modal}</h2><span className="spacer"/><button disabled={busy} onClick={()=>open('')} aria-label="Close"><X/></button></div>
  {modal==='Registration & TV'&&<Station {...{s,manager,run,busy}}/>}
- {modal==='Add patient'&&<form onSubmit={form('add')}><p>{d.name} · {token(d,d.n+1)} · Position {d.q.length+1} · {indefinite?'Paused':wait(d,d.q.length,now)+' min estimated'}</p><label>Patient name or alias<input name="name" required maxLength={50}/></label><label>Mobile (+91, optional)<input type="tel" name="phone" placeholder="10 digits" inputMode="tel"/></label><label><input type="checkbox" name="opt"/> Patient agreed to WhatsApp updates {s.live?'':'(preview only)'}</label><small>{s.demo?'Demo only. Use fictional details.':s.live?'Updates will be sent automatically.':'Patients can enable phone alerts on their visit page. WhatsApp is in preview.'}</small><small>Generate token & QR for</small><div className="line tools"><button className="outline" value="expected" disabled={busy}>Expected patient</button><button className="primary" value="arrived" disabled={busy}>Patient here</button></div></form>}
+ {modal==='Add patient'&&<form onSubmit={form('add')}><p>{d.name} · {token(d,nextNumber(d,now))} · Position {d.q.length+1} · {indefinite?'Paused':wait(d,d.q.length,now)+' min estimated'}</p><label>Patient name or alias<input name="name" required maxLength={50}/></label><label>Mobile (+91, optional)<input type="tel" name="phone" placeholder="10 digits" inputMode="tel"/></label><label><input type="checkbox" name="opt"/> Patient agreed to WhatsApp updates {s.live?'':'(preview only)'}</label><small>{s.demo?'Demo only. Use fictional details.':s.live?'Updates will be sent automatically.':'Patients can enable phone alerts on their visit page. WhatsApp is in preview.'}</small><small>Generate token & QR for</small><div className="line tools"><button className="outline" value="expected" disabled={busy}>Expected patient</button><button className="primary" value="arrived" disabled={busy}>Patient here</button></div></form>}
  {(modal==='Settings'&&manager||addDoc)&&<form key={modal} onSubmit={form(addDoc?'doctor':'settings')}>
  {inputs(addDoc?null:d)}
  <button className="primary" disabled={busy}>{addDoc?'Add doctor':'Save changes'}</button>

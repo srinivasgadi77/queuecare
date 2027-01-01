@@ -10,6 +10,14 @@
 - The patient page shows hospital, patient, doctor, token, room and floor, check-in status and an estimate when available. Times display in India Standard Time.
 - **Call next** moves the first waiting patient to current and completes any previous consultation. Check presence before confirming. **Finish visit** leaves the remaining queue intact. **Call again** creates a fresh call ID for the current patient. Wait at least 10 seconds between repeat calls.
 
+## Daily token numbering
+
+- Each doctor in each hospital has an independent counter. Midnight in India (00:00 IST, 18:30 UTC the previous day) starts a new calendar day. The first registration normally receives A-01, B-01 or the corresponding doctor prefix.
+- Reception and self-registration share the same sequence. The desk shows a preview. The server assigns the number when it processes registration. No scheduled reset or manual clearing is required.
+- Waiting, held and in-consultation patients keep their tokens, positions, private links and existing expiry times. If A-01 is still active, the counter skips it. If A-02 is also active, the first new token is A-03. A number already issued or skipped by the advancing counter is never recycled that day.
+- Cancellation, completion and history clearing do not rewind the day's counter. A patient rejoining from hold retains their token. Overnight visits may still need QR renewal on the usual 24-hour schedule.
+- Reception History shows the registration date beside each token and the date and time of closure in IST. Older records without a registration date use their closure date as a fallback. Select a specific visit to read its feedback and messages.
+
 ## How estimates change
 
 Estimated wait equals remaining consultation time plus the average consultation duration for each waiting person ahead. Position 1 means next in line, even if the current consultation is still going. Suggested arrival subtracts the lead time, with the earliest suggestion being now.
