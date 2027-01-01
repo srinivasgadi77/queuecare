@@ -1,0 +1,49 @@
+# Features and queue rules
+
+[Project guide](README.md) · [Role permissions](SECURITY.md)
+
+## From registration to consultation
+
+- Each enabled hospital has its own doctor list. A doctor has a room, floor, average consultation time (1–180 minutes) and arrival lead (0–120 minutes). Reception can add a doctor. Manager or Owner handles corrections and archival.
+- Reception can issue a token with a name and optional mobile number. WhatsApp opt-in requires a valid number. Self-registration requires a name and a 10-digit Indian mobile starting with 6–9. It marks the patient present.
+- Registration appends to the selected waiting list. A matching active name and phone for that doctor is rejected. New registrations are capped at 100 waiting per doctor. The token stays the same as the position changes.
+- The patient page shows hospital, patient, doctor, token, room and floor, check-in status and an estimate when available. Times display in India Standard Time.
+- **Call next** moves the first waiting patient to current and completes any previous consultation. Check presence before confirming. **Finish visit** leaves the remaining queue intact. **Call again** creates a fresh call ID for the current patient. Wait at least 10 seconds between repeat calls.
+
+## How estimates change
+
+Estimated wait equals remaining consultation time plus the average consultation duration for each waiting person ahead. Position 1 means next in line, even if the current consultation is still going. Suggested arrival subtracts the lead time, with the earliest suggestion being now.
+
+**Example** — The current consultation has 4 minutes left. Two waiting patients are ahead of you. At 10 minutes per visit your estimated wait is 24 minutes. With a 10-minute lead, aim to arrive in 14 minutes.
+
+| Event | Result |
+| --- | --- |
+| Consultation runs over | The estimate rolls forward in five-minute increments until staff advance the queue. |
+| Staff add a delay | Adds five minutes beyond the current adjusted estimate. |
+| Timed break | 5, 10, 15, 30 or 60 minutes. Remaining break time counts toward the estimate. The schedule resumes at expiry. |
+| Indefinite pause | Wait for staff to resume. Calling is disabled during a pause. |
+| Patient reports running late | 5, 10, 15, 20, 30 or 60 minutes. Others move ahead. The patient checks in to rejoin at the back. Time alone does not restore a place. |
+| Staff put a visit on hold | Staff return it to the back of the queue. |
+| Patient cancels | Removes a waiting or held visit. A current consultation cannot be cancelled from the patient link. |
+
+## Voice and phone alerts
+
+The first reminder is for **next in line**. A visible visit page attempts a spoken call in **Telugu then English** on each new staff call. The phone uses bundled recordings. The language buttons allow manual playback. **Stop this message** ends one playback. **Mute future calls** persists for this visit in the browser session.
+
+| Staff status | What to do |
+| --- | --- |
+| Pending or no confirmation | Open the correct private QR on the phone, check connectivity and keep the page visible. |
+| Received | The page saw the call. Check for a playback prompt. |
+| Muted | Tap **Unmute & play my call**. |
+| Blocked | Tap **Play my call** directly. Try a full browser if the scanner opens an embedded view. |
+| Playing | Playback started. Check media volume, Bluetooth output and whether the patient heard it. |
+
+Background alerts use Web Push and require permission. On iPhone follow the page instructions to add MyTurn to the Home Screen, launch it from there, then enable alerts. On Android use a supported browser and allow notifications. Test on the actual device. Locked-screen speech is not guaranteed. Keep a reception fallback for missed calls.
+
+## Shared screens, feedback and messaging
+
+- **Registration & TV** generates separate links for a shared registration QR and a waiting room display. The TV shows doctors, locations and current/next tokens without patient names. Disabling shared links invalidates both.
+- Completed visits accept one rating from 1 to 5 and an optional comment up to 300 characters while the visit key is valid. Manager and Owner see feedback in the selected doctor’s **History**. Clearing history removes that feedback.
+- WhatsApp shows previews unless the deployment is configured for live messages and the visit has opted in. **Accepted** means the provider accepted a request. Delivery remains unverified.
+
+Implementation details live in [model.js](../app/model.js), [lobby-model.js](../app/lobby-model.js) and [voice.jsx](../app/visit/voice.jsx).

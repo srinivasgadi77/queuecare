@@ -1,0 +1,68 @@
+# Application API
+
+[Project guide](README.md) · [Security](SECURITY.md)
+
+These are same-origin application routes. POST requests use JSON and the listed `x-queue` value. This header identifies the request type. Authorization still requires a verified staff session or a valid link key.
+
+| Route | Methods | POST header | Scope |
+| --- | --- | --- | --- |
+| [Admin](../app/admin/api/route.js) `/admin/api` | GET, POST | `owner` | Platform owner |
+| [Desk](../app/api/route.js) `/api?hospital=<id>` | GET, POST | `desk` | Hospital staff |
+| [Visit](../app/track/route.js) `/track` | POST | `ticket` | Individual visit key |
+| [Lobby](../app/lobby/route.js) `/lobby` | POST | `lobby` | Registration or TV key |
+
+## Owner and staff
+
+GET the current admin overview before writing. POST includes its `rev`, an action and target `id` for existing hospitals. Actions are `create`, `edit`, `toggle`, `settings`, `plan`, `grant` and `revoke`. Grant takes an email, role and a doctor index for Doctor accounts. See [directory validation](../app/registry.js).
+
+GET the desk for the selected hospital. The response includes `rev`, `hospitalId`, `role`, visible `docs`, `now` and notification information. For ordinary writes send that revision, the same hospital ID and the zero-based visible doctor index. Doctor accounts are scoped server-side. The following fictional POST body repeats an active call.
+
+```json
+{"action":"recall","hospitalId":3,"rev":17,"doc":0,"token":"A-19"}
+```
+
+| Actions | Other inputs and effects |
+| --- | --- |
+| `doctor`, `settings`, `archive` | For creation or editing supply name, room, floor, minutes and lead. |
+| `add` | name, phone, here and opt. Refresh the returned desk to identify the ticket. |
+| `next`, `finish`, `recall` | Advance, finish or repeat. Only recall needs the current token. |
+| `pause`, `resume`, `break`, `delay` | Break takes duration in minutes. Delay adds five minutes. |
+| `ticket`, `here`, `hold`, `return`, `cancel`, `stop`, `update` | Target a token. Stop disables WhatsApp updates. |
+| `links`, `reset`, `clear` | Toggle shared links, clear a doctor’s history or remove demo data. Check permissions before use. |
+| `reminders` | Separate dispatch check with hospitalId. No doctor index or revision required. |
+
+## Patient and lobby requests
+
+The page reads the key from the URL fragment and sends it in the JSON body. Replace placeholders only within an authorized test session. Each object below is a separate request body.
+
+```json
+{"action":"status","key":"<visit-key>"}
+```
+
+Active status includes hospital, patientName, token, doctor, room, state and timing fields. A completed visit returns `completed` and `submitted`. Other actions include `late` with duration, `arrive` after a reported delay and `cancel`. Push setup uses `key`, `enable`, `check`, `test` and `disable`, passing a browser subscription in `sub` when needed.
+
+```json
+{"action":"receipt","key":"<visit-key>","sub":{"id":"<current-call-id>","phase":"playing"}}
+```
+
+```json
+{"action":"feedback","key":"<visit-key>","sub":{"rating":5,"comment":"Clear directions"}}
+```
+
+For the lobby, `join` returns doctor choices and `tv` returns the token board using a separate key. Registration returns a private `key` for the new visit.
+
+```json
+{"action":"register","key":"<join-key>","code":"A","name":"Test Patient","phone":"<test-mobile>"}
+```
+
+## Recovery
+
+| HTTP | Client action |
+| --- | --- |
+| 400 | Correct invalid input or a queue rule violation. |
+| 403 | Verify staff access or the route header. |
+| 404 | Check the enabled hospital and shared link. |
+| 409 | Refresh and inspect current state before retrying. Avoid blindly replaying a registration or advance. |
+| 410 | The ticket is unavailable or the action is no longer available. Check with reception. |
+
+A successful HTTP response does not confirm audible playback or provider delivery. Inspect the relevant response fields and staff receipt.

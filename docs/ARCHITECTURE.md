@@ -1,0 +1,36 @@
+# Architecture
+
+[Project guide](README.md) · [API](API.md) · [Storage](DATABASE.md)
+
+React screens use Vinext routes served by a Cloudflare Worker. D1 holds shared state across devices. The staff desk and patient phone communicate through that state.
+
+```mermaid
+flowchart LR
+  A[Owner] --> B["/admin/api"]
+  C[Reception and doctor] --> D["/api"]
+  E[Patient phone] --> F["/track"]
+  G[Registration and TV] --> H["/lobby"]
+  B --> I[(D1)]
+  D --> J[Queue commit]
+  F --> J
+  H --> J
+  F --> I
+  H --> I
+  J --> I
+  J --> K[Web Push and optional WhatsApp]
+```
+
+## A call from reception to the phone
+
+1. [Reception](../app/page.jsx) or the [doctor console](../app/doctor.jsx) submits a queue action to [the staff route](../app/api/route.js). The server checks identity, hospital membership, action, doctor and revision.
+2. [Queue rules](../app/model.js) assign a new call ID on an advance or recall. [Commit](../app/commit.js) saves the changed desk before attempting notifications. A failed notification can coexist with a successful queue change.
+3. [Visit refresh](../app/visit/refresh.js) polls the private track endpoint about every two seconds when visible and schedules slower checks when hidden. Browsers may suspend those checks. [Push delivery](../app/notifications.js) and the [service worker](../public/alerts.js) provide a separate notification path.
+4. [Phone event selection](../app/visit/phone-call.js) distinguishes next, called and recalled events. [Voice](../app/visit/voice.jsx) requests a combined recording on a visible, unmuted page. [Recordings](../app/visit/recordings.js) assemble MP3 fragments locally. Media playback has a Web Audio fallback.
+5. The phone posts a receipt keyed to the current call. [Delivery](../app/delivery.js) adds the highest recorded phase to the staff response. The [repeat-call control](../app/recall.jsx) displays it. This indicates browser activity, never proof of hearing.
+
+## Consistency and failure handling
+
+- The staff desk refreshes about every five seconds. A separate staff-side reminder check runs at 15-second intervals. These timers depend on an active client.
+- A desk revision covers the entire hospital. Two doctors changing different queues can still conflict. Reload before retrying, especially after a timeout.
+- [Registry](../app/registry.js) filters data by role. [Lobby projections](../app/lobby-model.js) construct public responses separately. Preserve these boundaries when adding fields.
+- The [Worker entry](../worker/index.ts) and [Vite config](../vite.config.ts) belong to the runtime. The [framework notes](../FRAMEWORK.md) describe the starter. See [deployment](DEPLOYMENT.md) for the application-specific gaps.

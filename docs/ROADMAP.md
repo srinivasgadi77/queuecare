@@ -1,0 +1,28 @@
+# Delivery tracker
+
+[Project guide](README.md) · [Change approval rules](AGENTS.md)
+
+Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907ffac6d2162244b87ecd33cbb20f3e8bfa0676) corresponds to hosted version 32. The statuses describe this baseline. A proposal here does not authorize a change.
+
+## Implemented in source
+
+| Area | Coverage | Evidence |
+| --- | --- | --- |
+| Hospital and staff setup | Limits, roles, doctor assignment and directory controls | [Admin tests](../admin.test.mjs) |
+| Queue management | Registration, timing, breaks, holds, cancellation and completion | [Queue tests](../phase1.test.mjs) |
+| Patient experience | QR visits, self-registration, feedback and token board | [Onboarding tests](../onboarding.test.mjs) |
+| Calls | Repeat call, receipt status, Telugu then English and manual replay | [Voice tests](../voice.test.mjs) |
+| Phone alerts | Opt-in Web Push and refresh on resume | [Background](../background.test.mjs) and [resume](../resume.test.mjs) tests |
+
+## Open work
+
+| Priority | Status | Completion evidence |
+| --- | --- | --- |
+| 1. Patient call reliability | Physical verification pending | On iPhone and Android, confirm audible Telugu then English on first call and recall. Check blocked, muted and stop behavior. Record push results separately with screen locked. |
+| 2. Independent staff sign-in | Proposed replacement for ChatGPT sign-in | Approval recorded, Access email PIN working in staging, unauthorized users denied and public QR flows preserved. |
+| 3. Hospital pilot readiness | Review pending | Hospital confirms data retention, consent, staff offboarding, restore rehearsal and missed-call procedure. |
+| 4. WhatsApp | Optional integration, live delivery unverified | Provider configured, test recipient consent recorded and delivery confirmed independently. |
+
+## Updating this tracker
+
+For each material change record the date, scope, review decision, test evidence, commit or PR, hosted version and any unverified behavior. Link the matching guide chapter. Use a separate status for implemented, deployed and verified on a device. Avoid patient data in evidence.
