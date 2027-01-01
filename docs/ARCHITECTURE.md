@@ -34,3 +34,7 @@ flowchart LR
 - A desk revision covers the entire hospital. Two doctors changing different queues can still conflict. Reload before retrying, especially after a timeout.
 - [Registry](../app/registry.js) filters data by role. [Lobby projections](../app/lobby-model.js) construct public responses separately. Preserve these boundaries when adding fields.
 - The [Worker entry](../worker/index.ts) and [Vite config](../vite.config.ts) belong to the runtime. The [framework notes](../FRAMEWORK.md) describe the starter. See [deployment](DEPLOYMENT.md) for the application-specific gaps.
+
+## Owner contact flow
+
+[Contacts](../app/admin/contacts.jsx) requests paged, masked data separately from the dashboard through the owner API. [Directory logic](../app/admin/directory.js) applies filters, groups visits and checks the desk revision again before revealing a number. A reveal increments the registry revision. The admin dashboard reloads when leaving Contacts.

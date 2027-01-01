@@ -32,3 +32,9 @@ Before a hospital pilot, test with synthetic data.
 - A Reception account cannot edit doctors or retrieve feedback. A Doctor cannot select another doctor by changing a request.
 - Expired tickets and mismatched call IDs fail. A TV response contains no patient names, contact details or private visit keys.
 - Confirm retention, consent, backup recovery, access reviews and incident contacts with the hospital. This guide does not certify compliance.
+
+## Owner directory
+
+The owner approved consolidated access for hospital operations. The server checks the owner on every listing and every mobile reveal. Staff roles have no cross-hospital directory access. The directory returns masked numbers, excludes private ticket keys, feedback, and subscriptions, and records each successful reveal in the existing owner event log with time, hospital, contact type and doctor code. The log holds the last 250 events and omits names and numbers from lookup descriptions.
+
+Normal desk permissions still apply. Managers and the owner can maintain doctor mobiles in their hospital settings. The desk excludes stored doctor mobiles from Reception and Doctor responses. Public board, TV and ticket responses do not include them.

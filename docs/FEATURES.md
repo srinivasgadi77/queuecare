@@ -47,3 +47,13 @@ Background alerts use Web Push and require permission. On iPhone follow the page
 - WhatsApp shows previews unless the deployment is configured for live messages and the visit has opted in. **Accepted** means the provider accepted a request. Delivery remains unverified.
 
 Implementation details live in [model.js](../app/model.js), [lobby-model.js](../app/lobby-model.js) and [voice.jsx](../app/visit/voice.jsx).
+
+## Contacts
+
+Only the platform owner can open the cross-hospital directory. It includes archived doctors, inactive hospitals and available closed or active visits. Demo desks are excluded. Cleared history cannot be reconstructed.
+
+- **Patients** groups visits by normalized name and mobile number across the selected hospitals. A shared phone with different names produces different entries. Missing numbers count separately. These are estimates. Two people sharing a name and number may be grouped together.
+- **Returning** requires one completed visit plus another completed or active visit within the filters. Cancelled visits remain in history and do not count toward repeat visits.
+- **Doctors** lists hospital, room, floor, status, planned duration and arrival lead. Reception can enter a mobile when adding a doctor. Manager or Owner can update the number in the hospital desk settings. Existing profiles may have no number.
+- Dates use IST and represent closure for past visits, start for a current consultation, or registration for waiting and held visits. Older visits missing timestamps appear without a date and are excluded from date searches. Searching a doctor or filtering by hospital narrows the history being counted.
+- Full mobile numbers in Contacts are hidden again after 30 seconds or when the tab goes into the background. Use the owner audit log to review mobile lookups.

@@ -2,12 +2,12 @@
 
 **[Complete project guide](docs/README.md)** · [Delivery tracker](docs/ROADMAP.md) · [Required review before changes](AGENTS.md)
 
-Source snapshot from release 5ac1142. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release d63c942. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 ## Application map
 
 - app/page.jsx and app/doctor.jsx — reception, QR tickets and doctor console
-- app/admin/ — hospital and staff administration
+- app/admin/ — hospital and staff administration, owner-only [Contacts](docs/FEATURES.md#contacts)
 - app/visit/ — patient tracking, English and Telugu voice alerts, notifications and feedback
 - app/join/ and app/lobby/ — hospital QR registration and token-only queue data
 - app/tv/ — waiting room display and announcements

@@ -48,3 +48,27 @@
 @media(max-width:550px){.adIcon{width:31px;height:31px;border-radius:8px}.adIcon svg{min-width:18px;min-height:18px}.adMetric{padding:12px 10px;gap:9px}.adMetric small{font-size:12px}.adMetric strong{font-size:23px}.adMetrics{gap:9px}.adTitle{gap:8px;flex-wrap:wrap}.adminApp h1{font-size:22px}.adTitle .primary{padding:11px 9px;font-size:13px;gap:5px}.adBar,.adStaff,.adFoot{padding:15px}.adSearch{width:100%}.adBody{padding-inline:12px}.adStaff .adFlex{flex-wrap:wrap}.adPair{grid-template-columns:1fr}.adScroll td:first-child,.adScroll th:first-child{padding-left:12px}.adScroll td{font-size:14px}.adHospital{font-size:14px}.adLetter{width:30px;height:32px}.adNotices{gap:9px}.adminApp dialog{padding:18px}}
 .adContact{background:#edf7f5;padding:14px;margin:16px 0;border-radius:10px;line-height:1.65}.adContact p{margin:5px 0 0;font-size:14px}.adminApp .adContact a,.adminApp td a{color:#00695f;text-decoration:underline;text-underline-offset:3px}
 .adminApp .inviteCopy{white-space:pre-wrap;overflow-wrap:anywhere}.adminApp .adContact code,.adContact b{overflow-wrap:anywhere}.adMember{flex-wrap:wrap}.adProfile a{color:inherit;text-decoration:underline}
+.adSide{overflow-y:auto}
+.directory .adBar{padding-bottom:12px}
+.contactViews{display:flex;background:#eef3f6;padding:4px;border-radius:10px;gap:3px}
+.contactViews button{color:#405665;font-size:14px;padding:10px 13px}
+.contactViews button[aria-pressed=true]{background:#006e64;color:white}
+.contactFilters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 22px}
+.contactFilters>*:not(button){flex:1 1 152px;min-width:0}
+.contactFilters .adSearch{flex-basis:200px}
+.contactFilters input:not([type=checkbox]),.contactFilters select{margin:0;font-size:14px;border:1px solid var(--stroke);border-radius:9px;padding:10px;min-width:0;background:white;color:inherit;height:44px}
+.contactNote{display:block;padding:14px 22px;font-size:13px;line-height:1.5}
+.contactLine{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px;align-items:center;overflow-wrap:anywhere}
+.contactHead{background:#f2f6f9;font-size:13px;font-weight:bold;color:#43576b;padding:13px 22px}
+.contactItem{padding:16px 22px;border-top:1px solid var(--stroke);font-size:15px;line-height:1.4}
+.contactItem small{display:block;margin-top:4px;font-size:13px}
+.mobileLookup{color:var(--accent);font-size:14px;padding:6px 0;letter-spacing:.3px}
+.mobileLookup svg{width:16px;height:16px}
+.contactItem summary{cursor:pointer;color:#006e64;font-weight:600;font-size:14px;padding-top:7px}
+.historyLine{background:#f4f8fa;padding:10px;font-size:14px;margin-top:6px;border-radius:6px}
+@media(max-width:660px){
+ .contactHead{display:none}.contactLine:not(.contactHead){grid-template-columns:1fr;gap:9px}
+ .contactItem,.contactNote{padding:13px 15px}.contactFilters{padding:0 15px}
+ .contactViews button{padding:9px 8px;font-size:13px}.directory .adFoot{flex-wrap:wrap}
+ .directory .adMetric{min-width:0}.contactViews{max-width:100%;flex-wrap:wrap}
+}

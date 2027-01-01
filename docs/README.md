@@ -25,6 +25,12 @@ Use a test hospital and fictional patients. The current hosted version uses Chat
 6. **Reception or doctor** — Call the first token. Check the patient page and staff delivery status. **Call again** repeats the current token. **Call next** completes the current visit and starts the next one. Use **Finish visit** to end a consultation without advancing.
 7. **Feedback** — On the completed visit page submit a rating. As Manager or Owner, open the hospital desk, choose the doctor, then **History** and open the rated visit.
 
+## Super Admin contacts
+
+Open [Super Admin](https://queuecare-desk-sg29.waxypause4.chatgpt.site/admin) and select **Contacts** beside **Hospitals**. Search by name or mobile and use the hospital, doctor and visit date filters. Choose **Patients**, **Returning** or **Doctors**. Expand **Visit history** to inspect retained visits. Select a masked number for a logged, temporary lookup. Use **Refresh contacts** after desk changes.
+
+See [directory rules](FEATURES.md#contacts) for how the app estimates patient counts.
+
 ## Common problems
 
 | Symptom | First check |
@@ -37,4 +43,4 @@ Use a test hospital and fictional patients. The current hosted version uses Chat
 
 ## Keeping the guide current
 
-This guide describes [application snapshot 907ffac](https://github.com/srinivasgadi77/queuecare/commit/907ffac6d2162244b87ecd33cbb20f3e8bfa0676). Track changes in the relevant chapter in the same pull request as the code. Update [ROADMAP.md](ROADMAP.md) when work ships or needs verification. Use Git history for the exact revision and record the hosted release separately. Keep patient details, private QR links and credentials out of documentation.
+This guide builds on [application snapshot 907ffac](https://github.com/srinivasgadi77/queuecare/commit/907ffac6d2162244b87ecd33cbb20f3e8bfa0676). Track changes in the relevant chapter in the same pull request as the code. Update [ROADMAP.md](ROADMAP.md) when work ships or needs verification. Use Git history for the exact revision and record the hosted release separately. Keep patient details, private QR links and credentials out of documentation.

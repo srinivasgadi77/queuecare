@@ -2,9 +2,11 @@
 import {portal,method,signIn,signOut,instructions} from '../login'
 import {useEffect,useRef,useState} from 'react'
 import {Activity,LayoutDashboard,Hospital,Users,CreditCard,Bell,History,Settings,Plus,Clock3,Stethoscope,Search,X,ChevronDown,Ellipsis,CalendarDays,TriangleAlert,RefreshCw,ShieldCheck,CheckCircle2} from 'lucide-react'
+import Contacts from './contacts'
+import {ContactRound} from 'lucide-react'
 import './admin.css'
-const tabs=['Overview','Hospitals','Staff access','Subscriptions','Notifications','Audit log','Settings']
-const icons=[LayoutDashboard,Hospital,Users,CreditCard,Bell,History,Settings]
+const tabs=['Overview','Hospitals','Staff access','Subscriptions','Notifications','Audit log','Settings','Contacts']
+const icons=[LayoutDashboard,Hospital,Users,CreditCard,Bell,History,Settings,ContactRound]
 const forms={invite:'Staff sign-in details',create:'Add hospital',edit:'Edit hospital',plan:'Edit subscription',grant:'Grant staff access',revoke:'Revoke access',toggle:'Change hospital status',settings:'Platform settings'}
 const money=n=>'₹'+n.toLocaleString('en-IN')
 const date=t=>new Date(t+19800000).toISOString().slice(0,10)
@@ -38,7 +40,7 @@ export default function Admin(){
  }
  useEffect(()=>{load();const t=setInterval(()=>{if(!document.hidden&&!dialog.current?.open)load()},15000);return()=>clearInterval(t)},[])
  useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal])
- function go(i,f='all'){T(i);Q('');F(f);P(0);M(null);N('');E('')}
+ function go(i,f='all'){if(tab===7&&i!==7)load();T(i);Q('');F(f);P(0);M(null);N('');E('')}
  function open(action,h,member){E('');N('');K('');C(h?.id||data?.hospitals.find(x=>x.enabled&&!x.demo)?.id||1);R('Reception');L(h?.plan||'Trial');M({action,h,member,rev:data?.rev})}
  if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Sign in with the platform owner’s account to manage hospitals and staff.</p><a className="primary full" target="_top" href={signIn("/admin")}>Sign in with {method}</a><a href="/" className="full">Staff sign-in</a></div></main>
  if(!data)return <main>{error||'Opening Super Admin…'}{error&&<button onClick={()=>load()}>Try again</button>}</main>
@@ -73,10 +75,10 @@ export default function Admin(){
  const trials=enabled.filter(trial).length,delayed=enabled.filter(long).length
  return <div className="adminApp">
  <div className="adSide"><div className="adLogo"><i><Activity/></i><div>QSaathi<small>SUPER ADMIN</small></div></div>
- <div className="adNav">{tabs.map((t,i)=>{const Icon=icons[i];return <button key={t} aria-current={tab===i?'page':undefined} onClick={()=>go(i)}><Icon/>{t}</button>})}</div>
+ <div className="adNav">{[0,1,7,2,3,4,5,6].map(i=>{const t=tabs[i],Icon=icons[i];return <button key={t} aria-current={tab===i?'page':undefined} onClick={()=>go(i)}><Icon/>{t}</button>})}</div>
  <div className="adProfile"><span className="avatar">SG</span><div><b>Platform owner</b><a href={signOut} target="_top">Sign out</a></div></div></div>
  <div className="adBody">
- <div className="adFlex adTitle"><div><h1>{tab===0?'Hospital overview':tabs[tab]}</h1><small><button aria-label="Refresh dashboard" onClick={()=>load()}><RefreshCw/></button>Updated {new Date(now).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small></div>
+ <div className="adFlex adTitle"><div><h1>{tab===0?'Hospital overview':tabs[tab]}</h1>{tab!==7&&<small><button aria-label="Refresh dashboard" onClick={()=>load()}><RefreshCw/></button>Updated {new Date(now).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small>}</div>
  {tab<4&&<button className="primary" onClick={()=>open(tab===2?'grant':'create')}><Plus/>{tab===2?'Grant access':'Add hospital'}</button>}</div>
  {error&&!modal&&<p className="warn">{error}</p>}{notice&&<p className="green" role="status">{notice}</p>}
  {tab===2&&<p className="adNote"><b>Staff sign in with ChatGPT</b> using the email you register. Patient QR links remain accessible without sign-in.</p>}
@@ -97,7 +99,8 @@ export default function Admin(){
  <p className="adNote">Active hospitals include any marked as demo. Average wait uses current estimates for waiting patients and excludes indefinite pauses. Long waits start at {threshold} minutes.</p></>}
  {tab===3&&<p className="adNote">Manual records only. Monthly fees total active paid plans. Changing a plan does not charge a hospital, send invoices or disable access.</p>}
  {tab===4&&<p className="adNote">Push enabled counts visits with an active subscription. Push issues include unconfirmed requests recorded since this dashboard was added. WhatsApp counts use the available message history. Acceptance does not confirm delivery.</p>}
- {tab===5&&<div className="panel"><div className="adBar"><h2>Owner activity</h2><p>Last 250 changes to the platform directory, staff access, plans and settings.</p></div>{events.length?<Table heads={['When · IST','Hospital','Action']}>{events.map((e,i)=><tr key={i}><td>{fmt(e.at)}</td><td>{e.hospital}</td><td>{e.action}</td></tr>)}</Table>:<p className="empty">No administrative changes yet.</p>}</div>}
+ {tab===5&&<div className="panel"><div className="adBar"><h2>Owner activity</h2><p>Last 250 changes to the platform directory, staff access, plans, settings and mobile lookups.</p></div>{events.length?<Table heads={['When · IST','Hospital','Action']}>{events.map((e,i)=><tr key={i}><td>{fmt(e.at)}</td><td>{e.hospital}</td><td>{e.action}</td></tr>)}</Table>:<p className="empty">No administrative changes yet.</p>}</div>}
+ {tab===7&&<Contacts hospitals={all}/>}
  {tab===6&&<form className="panel pad adForm" key={data.rev} onSubmit={submit}><h2>Overview & onboarding</h2><label>Long wait threshold in minutes<input type="number" min="1" max="360" name="threshold" defaultValue={threshold} required/></label><label>Default trial length for new hospitals in days<input type="number" min="1" max="365" name="trial" defaultValue={data.trial} required/></label><button className="primary" disabled={busy}>Save settings</button></form>}
  </div>
  <dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)M(null)}}><div className="adFlex"><h2>{action==='details'?h.name:forms[action]}</h2><button aria-label="Close dialog" disabled={busy} onClick={()=>M(null)}><X/></button></div>

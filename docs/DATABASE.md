@@ -34,3 +34,7 @@ SELECT hospital, SUM(failures) AS failed FROM push_issues GROUP BY hospital;
 ```
 
 Back up securely before migrations or history cleanup. Verify restore in isolation with outbound messaging disabled. Clearing history deletes closed visits, feedback and messages for that doctor. Confirm the hospital’s retention requirements first.
+
+## Contact storage
+
+Doctor documents may include `mobile` and new visits record `registeredAt` in epoch milliseconds. Both fields are optional on earlier data. No SQL migration is required. The owner directory reads existing desk documents on demand and groups matching records in memory. Pagination limits response size, but a directory request still reads all hospital desks. Monitor query costs and response times as the hospital count grows. A reveal checks desk revision and writes to the bounded registry event list before returning the phone.

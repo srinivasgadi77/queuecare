@@ -66,3 +66,15 @@ For the lobby, `join` returns doctor choices and `tv` returns the token board us
 | 410 | The ticket is unavailable or the action is no longer available. Check with reception. |
 
 A successful HTTP response does not confirm audible playback or provider delivery. Inspect the relevant response fields and staff receipt.
+
+## Owner contacts
+
+Use POST `/admin/api` with the owner session and `x-queue: owner`. Keep search terms out of URLs. The following example lists masked contacts with a zero-based page and optional filters.
+
+```json
+{"action":"contacts","view":"patients","hospital":"3","doctor":"3-A","date":"2027-01-01","search":"Test","page":0}
+```
+
+Views are `patients`, `returning` and `doctors`. Clear date when selecting doctors. Read the doctor filter IDs from `options`. The result includes filtered totals, page metadata and up to 12 entries. Send `action` equal to `reveal` with the selected row’s exact `ref` object for a logged lookup. Refetch after 409. These two actions use their own revision checks instead of the ordinary admin edit payload.
+
+Desk actions `doctor` and `settings` accept optional `mobile`. Omission preserves an existing value. An empty string clears it.

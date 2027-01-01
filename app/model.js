@@ -76,12 +76,14 @@ export function change(s,b,now){
  check(typeof b.floor==='string'&&floor&&floor.length<=24,'Enter the floor, for example 1 or Ground.')
  check(room,'Enter the room number.')
  check(name&&room&&Number.isInteger(m)&&m>=1&&m<=180&&Number.isInteger(l)&&l>=0&&l<=120,'Check doctor details')
+ const mobile=String(b.mobile??d?.mobile??'').trim().replace(/[ +()-]/g,'').replace(/^91(?=\d{10}$)/,'')
+ check(!mobile||/^[6-9]\d{9}$/.test(mobile),'Enter a valid 10-digit doctor mobile number')
+ check(!s.docs.some(x=>x!==d&&!x.archived&&x.name.toLowerCase()===name.toLowerCase()&&roomLabel(x).toLowerCase()===roomLabel({room,floor}).toLowerCase()),'This doctor is already registered in this room.')
  if(a==='doctor'){
  check(s.docs.filter(x=>!x.archived).length<(b.allowedDoctors??26),'Doctor limit reached. Contact the platform owner.')
- check(!s.docs.some(x=>!x.archived&&x.name.toLowerCase()===name.toLowerCase()&&roomLabel(x).toLowerCase()===roomLabel({room,floor}).toLowerCase()),'This doctor is already registered in this room.')
- s.docs.push(doctor(name,room,doctorCode(s.docs.length),m,l,floor));return
+ s.docs.push({...doctor(name,room,doctorCode(s.docs.length),m,l,floor),mobile});return
  }
- Object.assign(d,{name,room,floor,minutes:m,lead:l})
+ Object.assign(d,{name,room,floor,minutes:m,lead:l,mobile})
  }
  if(a==='archive'){
  check(active(d).length===0,'Finish all active, waiting and held visits before removing this doctor.')
@@ -103,7 +105,7 @@ export function change(s,b,now){
  check(name&&(!phone||/^[6-9]\d{9}$/.test(phone))&&(!b.opt||phone),'Enter a name and a valid Indian mobile for WhatsApp')
  check(![...d.q,...d.held,d.current].some(x=>x&&x.phone===phone&&x.name.toLowerCase()===name.toLowerCase()),'Patient already registered')
  check(d.q.length<100,'Queue full')
- d.q.push({...ticket(now,s.hospitalId),...(b.self?{joined:now}:{}),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,++d.n)})
+ d.q.push({...ticket(now,s.hospitalId),registeredAt:now,...(b.self?{joined:now}:{}),name,phone,opt:!!b.opt,consentAt:b.opt?now:null,here:!!b.here,token:token(d,++d.n)})
  }else if(a==='next'||a==='finish'){
  check(!d.pause,'Resume first')
  if(a==='next'){check(d.q.length,'Nobody waiting');d.q[0].here=true}
@@ -123,13 +125,13 @@ export function change(s,b,now){
  remove();p.here=false;p.expected=now+b.duration*minute;d.held.push(p)
  notice(d,p,now,0,'On hold. Expected at '+time(p.expected)+' IST. Check in to rejoin at the back.')
  }
- else if(a==='hold'){remove();d.held.push(p);notice(d,p,now,0,'On hold. Contact reception to rejoin.')}
+ else if(a==='hold'){check(old.includes(p),'Patient is no longer waiting');remove();d.held.push(p);notice(d,p,now,0,'On hold. Contact reception to rejoin.')}
  else if(a==='return'){check(d.held.includes(p),'Already in queue');remove();if(p.expected)p.here=true;delete p.expected;d.q.push(p)}
  else if(a==='cancel'){remove();d.past.unshift({...p,status:'Cancelled',at:now});notice(d,p,now,0,'Queue entry cancelled. Contact reception with questions.')}
  else if(a==='ticket'){check(p,'Missing patient');if(!p.key||p.expires<=now)Object.assign(p,ticket(now,s.hospitalId));return}
- else if(a==='here'){p.here=!p.here;return}
- else if(a==='stop'){p.opt=false;return}
- else if(a==='update'){notice(d,p,now);return}
+ else if(a==='here'){check(old.includes(p),'Patient is no longer waiting');p.here=!p.here;return}
+ else if(a==='stop'){check(p,'Missing patient');p.opt=false;return}
+ else if(a==='update'){check(old.includes(p),'Patient is no longer waiting');notice(d,p,now);return}
  else if(a==='reset'){check(!d.current&&!d.q.length&&!d.held.length,'Finish active entries first');d.log=[];d.past=[];return}
  else check(a==='settings','Invalid action')
  d.q.forEach((x,i)=>{const prev=old.indexOf(x);if(i!==prev||['finish','pause','resume','break','delay','settings'].includes(a))notice(d,x,now,prev+1)})

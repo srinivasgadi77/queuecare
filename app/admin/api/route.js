@@ -1,4 +1,5 @@
 import {env} from 'cloudflare:workers'
+import {directory,reveal} from '../directory'
 import {staff} from '../../access'
 import {registry,desk,edit,metrics,ticketHospital} from '../../registry'
 export const dynamic='force-dynamic'
@@ -25,6 +26,11 @@ export async function GET(req){
 export async function POST(req){
  if(!staff(req.headers,env.STAFF_EMAIL)||req.headers.get('x-queue')!=='owner')return reply({},403)
  const db=env.DB,b=await req.json(),r=await registry(db)
+ if(b.action==='contacts'){
+  const rows=(await db.prepare('SELECT id,rev,data FROM desk WHERE id<>2 ORDER BY id').all()).results
+  return reply(directory(rows,r.hospitals,b,Date.now()))
+ }
+ if(b.action==='reveal')return reveal(db,r,b.ref,reply)
  const conflict=()=>reply({error:'The directory changed. Reload and retry.'},409)
  if(r.rev!==b.rev)return conflict()
  const h=r.hospitals.find(h=>h.id===b.id),s=h?await desk(db,h):null

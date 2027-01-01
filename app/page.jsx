@@ -9,16 +9,26 @@ import {Activity,LayoutList,History,Settings2,Plus,Clock3,Users,Pause,Play,Check
 import {atTime,schedule,breaks,wait,time,minute,token,roomLabel,roomNumber} from './model'
 export default function Page(){
  const [s,S]=useState(),[idx,I]=useState(0),[view,V]=useState('Queue'),[tab,T]=useState('Waiting'),[query,Q]=useState(''),[modal,M]=useState(''),[id,P]=useState(''),[error,E]=useState(''),[busy,B]=useState(false),[now,N]=useState(0)
- const lock=useRef(false),offset=useRef(0),dialog=useRef()
+ const reads=useRef(0),lock=useRef(false),offset=useRef(0),dialog=useRef()
  function api(){return '/api'+location.search}
- function receive(x){if(x.role==='Doctor')V('Doctor');offset.current=x.now-Date.now();N(x.now);S(x);I(prev=>x.docs[prev]?prev:0)}
+ function receive(x){reads.current++;if(x.role==='Doctor')V('Doctor');offset.current=x.now-Date.now();N(x.now);S(x);I(prev=>x.docs[prev]?prev:0)}
  async function denied(r){
  if(![401,403].includes(r.status)&&!r.redirected)return false
  const info=await r.json().catch(()=>({}))
  lock.current=true;S(null);M('');E(info.signedIn?'denied':'auth')
  return true
  }
- async function refresh(){if(lock.current)return;try{const r=await fetch(api(),{cache:'no-store'});if(await denied(r))return;if(!r.ok)throw Error();const x=await r.json();if(!lock.current){receive(x);E('')}}catch{E('Connection lost. Check the queue before continuing.')}}
+ async function refresh(){
+  if(lock.current)return
+  const id=reads.current
+  try{
+   const r=await fetch(api(),{cache:'no-store',signal:AbortSignal.timeout(12000)})
+   if(id!==reads.current||lock.current||await denied(r))return
+   if(!r.ok)throw Error()
+   const x=await r.json()
+   if(id===reads.current&&!lock.current){receive(x);E('')}
+  }catch{if(id===reads.current&&!lock.current)E('Connection lost. Check the queue before continuing.')}
+ }
  useEffect(()=>{const u=new URLSearchParams(location.search);if(u.has('doctor')){V('Doctor');I(Math.max(0,Number(u.get('doctor'))||0))}refresh();let a=setInterval(refresh,5000),b=setInterval(()=>N(Date.now()+offset.current),1000);return()=>{clearInterval(a);clearInterval(b)}},[])
  useEffect(()=>{
  const hospitalId=s?.hospitalId
@@ -40,7 +50,7 @@ export default function Page(){
  function home(i){I(i);T('Waiting');switchTo(view==='Doctor'?'Doctor':'Queue',i)}
  async function run(action,data={}){
  if(busy)return
- B(true);lock.current=true;E('')
+ B(true);reads.current++;lock.current=true;E('')
  try{
  const r=await fetch(api(),{method:'POST',headers:{'content-type':'application/json','x-queue':'desk'},body:JSON.stringify({action,doc:idx,rev:s.rev,hospitalId:s.hospitalId,token:id,...data})})
  if(await denied(r))return
@@ -63,6 +73,7 @@ export default function Page(){
  const canAdd=s.docs.length<s.limit
  const inputs=(d)=><>
  <label>Doctor name<input name="name" maxLength={50} defaultValue={d?.name||''} placeholder="Dr. …" required/></label>
+ <label>Doctor mobile (optional)<input type="tel" name="mobile" inputMode="tel" maxLength={20} defaultValue={d?.mobile||''} placeholder="10-digit mobile number"/></label>
  <div className="roomFields">
  <label>Room number<input name="room" maxLength={50} defaultValue={roomNumber(d?.room)} placeholder="101" required/></label>
  <label>Floor<input name="floor" maxLength={24} defaultValue={d?.floor||''} placeholder="1 or Ground" required/></label>

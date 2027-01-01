@@ -37,10 +37,10 @@ export function can(role,action){
 export function visible(s,h,m){
  const {docs,rev,lock,demo}=s
  const info={rev,lock,demo,hospital:h.name,hospitalId:h.id,role:m.role}
- if(m.role!=='Doctor')return {...info,joinKey:s.joinKey,tvKey:s.tvKey,limit:h.limit??26,docs:docs.filter(d=>!d.archived).map(d=>({...d,past:d.past.map(({key,feedback,...p})=>m.role==='Reception'?p:{...p,feedback})}))}
+ if(m.role!=='Doctor')return {...info,joinKey:s.joinKey,tvKey:s.tvKey,limit:h.limit??26,docs:docs.filter(d=>!d.archived).map(d=>({...d,mobile:m.role==='Reception'?undefined:d.mobile,past:d.past.map(({key,feedback,...p})=>m.role==='Reception'?p:{...p,feedback})}))}
  const d=docs[m.doc]
  const brief=p=>p&&({name:p.name,token:p.token,callId:p.callId,recalledAt:p.recalledAt,expected:p.expected,here:p.here})
- return {...info,docs:[{...d,current:brief(d.current),q:d.q.map(brief),held:d.held.map(brief),log:[],past:d.past.map(p=>({status:p.status}))}]}
+ return {...info,docs:[{...d,mobile:undefined,current:brief(d.current),q:d.q.map(brief),held:d.held.map(brief),log:[],past:d.past.map(p=>({status:p.status}))}]}
 }
 export function metrics(s,now){
  let total=0,count=0,waiting=0,paused=0,consulting=0,held=0,preview=0,failed=0,accepted=0
