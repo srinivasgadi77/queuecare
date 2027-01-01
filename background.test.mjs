@@ -17,7 +17,7 @@ for(const flag of ['routine','called','reminder','test']){
  assert.equal(shown.silent,flag==='routine')
  assert.equal(shown.renotify,flag!=='routine')
  assert.equal(!!shown.vibrate,platform==='Android'&&flag!=='routine')
- assert.equal(shown.tag,flag==='test'?'queuecare-test':'demo')
+ assert.equal(shown.tag,flag==='test'?'qsaathi-test':'demo')
 }
 }
 console.log('Background worker displays tests, next-in-line and called alerts with sound requested')

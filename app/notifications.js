@@ -50,7 +50,7 @@ export async function dispatch(before,s,now,origin){
  if(!x&&before&&prev?.current&&s.docs.some(d=>d.past[0]?.key===row.ticket&&d.past[0].status==='Completed')){
  jobs.push(async()=>{
  const sub=JSON.parse(row.subscription)
- const result=valid(sub)&&await sendPush(sub,config,{title:'MyTurn',body:'Visit complete. Tap to rate your experience.',key:row.ticket,at:now})
+ const result=valid(sub)&&await sendPush(sub,config,{title:'QSaathi',body:'Visit complete. Tap to rate your experience.',key:row.ticket,at:now})
  await db.prepare('DELETE FROM devices WHERE ticket=?').bind(row.ticket).run()
  return !!result?.ok
  })
@@ -71,7 +71,7 @@ export async function dispatch(before,s,now,origin){
  if(!claim.meta.changes)return true
  }
  const body=reminder?'You’re next in line. Please be ready.':summary(x)
- const result=await sendPush(sub,config,{title:'MyTurn · '+x.token,body,key:row.ticket,at:now,reminder,called})
+ const result=await sendPush(sub,config,{title:'QSaathi · '+x.token,body,key:row.ticket,at:now,reminder,called})
  if(stage&&!result.ok)await db.prepare('UPDATE devices SET reminded=? WHERE ticket=? AND reminded=? AND subscription=?').bind(row.reminded,row.ticket,stage,row.subscription).run()
  return !!result.ok
  }catch{return false}

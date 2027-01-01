@@ -4,6 +4,10 @@
 
 Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907ffac6d2162244b87ecd33cbb20f3e8bfa0676) corresponds to hosted version 32. The statuses describe this baseline. A proposal here does not authorize a change.
 
+## Release notes
+
+- 2027-01-01 · Hosted version 33 · Source 5ac1142 · Owner requested the QSaathi product name across staff and patient screens, invitations, notifications and installation labels. Existing host, repository URL and QR links retained. All eight suites, Android test path and build passed. Device verification remains open.
+
 ## Implemented in source
 
 | Area | Coverage | Evidence |

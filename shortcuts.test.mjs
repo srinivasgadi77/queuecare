@@ -2,12 +2,18 @@ import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
-import {writeFileSync,unlinkSync} from 'node:fs'
+import {readFileSync,writeFileSync,unlinkSync} from 'node:fs'
 const file='./.check-shortcuts.mjs'
-const out=await build({stdin:{contents:"export {default as Voice} from './app/visit/voice.jsx';export {Doctor} from './app/doctor.jsx';export {default as Alerts} from './app/visit/alerts.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
+const out=await build({stdin:{contents:"export {default as PatientHeader} from './app/patient-header.jsx';export {default as Voice} from './app/visit/voice.jsx';export {Doctor} from './app/doctor.jsx';export {default as Alerts} from './app/visit/alerts.jsx'",resolveDir:process.cwd()},bundle:true,packages:'external',format:'esm',jsx:'automatic',write:false})
 writeFileSync(file,out.outputFiles[0].text)
 try{
- const {Doctor,Alerts,Voice}=await import(file)
+ const {Doctor,Alerts,Voice,PatientHeader}=await import(file)
+ const manifest=JSON.parse(readFileSync('./public/visit.webmanifest','utf8'))
+ assert.equal(manifest.short_name,'QSaathi')
+ assert.equal(manifest.name,'QSaathi Visit')
+ const header=renderToStaticMarkup(createElement(PatientHeader,{hospital:'Sample Hospital'}))
+ assert.match(header,/>QSaathi</)
+ assert.match(header,/>Sample Hospital</)
  const voice=(language,state)=>renderToStaticMarkup(createElement(Voice,{language,visit:{token:'A-01',state}}))
  assert.match(voice('','called'),/Unmute &amp; play my call/)
  assert.match(voice('','waiting'),/Unmute &amp; test voice/)

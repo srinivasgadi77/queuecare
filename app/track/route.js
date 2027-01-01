@@ -67,7 +67,7 @@ export async function POST(req){
  if(current?.subscription!==device.subscription)return result({reason:'expired'})
  }
  const config={...await keys(),subject:new URL(req.url).origin}
- const outcome=await sendPush(saved,config,{key,title:'MyTurn · Test',body:'Phone notifications are working for this visit.',test:true,at:Date.now()})
+ const outcome=await sendPush(saved,config,{key,title:'QSaathi · Test',body:'Phone notifications are working for this visit.',test:true,at:Date.now()})
  return result(outcome)
  }
  if(action==='enable'){

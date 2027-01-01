@@ -17,7 +17,7 @@ self.addEventListener('push',event=>{
   try{client.postMessage({type:'queue-updated',key})}catch{}
  }
  const vibration=audible&&/Android/i.test(self.navigator?.userAgent||'')?{vibrate:called?[250,120,250]:[180]}:{}
- await self.registration.showNotification(title,{body,tag:test?'queuecare-test':key,silent:!audible,renotify:audible,...vibration,data:{key},timestamp:at})
+ await self.registration.showNotification(title,{body,tag:test?'qsaathi-test':key,silent:!audible,renotify:audible,...vibration,data:{key},timestamp:at})
  })())
 })
 self.addEventListener('notificationclick',event=>{

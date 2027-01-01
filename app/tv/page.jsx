@@ -36,7 +36,7 @@ export default function Screen(){
  }
  const pages=Math.ceil((data?.docs.length||1)/5),offset=(page%pages)*5
  return <div className="tv">
- <div className="tvTop"><i><Activity/></i><strong>{data?.hospital||'MyTurn'}</strong><span className="spacer"/>{data&&<span>{time(data.now)} IST</span>}</div>
+ <div className="tvTop"><i><Activity/></i><strong>{data?.hospital||'QSaathi'}</strong><span className="spacer"/>{data&&<span>{time(data.now)} IST</span>}</div>
  <div className="tvHeading"><span className="dot"/>{error||(!data?'Connecting…':'Live queue · ప్రత్యక్ష క్యూ')}{pages>1&&<span>{offset/5+1} / {pages}</span>}</div>
  {!!data?.docs.length&&<>
  <div className="tvRow tvLabels"><div>Doctor / Room</div><div>Now serving</div><div>Up next</div><div>Waiting</div></div>

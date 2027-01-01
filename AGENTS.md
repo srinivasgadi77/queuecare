@@ -1,4 +1,4 @@
-# MyTurn repository instructions
+# QSaathi repository instructions
 
 Applies to the entire repository. **Before editing any line of code, feature behavior, tests, configuration or setup instructions**, read [the full review procedure](docs/AGENTS.md), [project guide](docs/README.md), [root README](README.md), [roadmap](docs/ROADMAP.md) and all relevant Markdown chapters. Check the current implementation and tests against those guides.
 

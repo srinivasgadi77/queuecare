@@ -1,6 +1,6 @@
-# MyTurn project guide
+# QSaathi project guide
 
-MyTurn is the hospital queue application in the **queuecare** repository. This directory tracks the product, daily operations, implementation and release checklist together. Start here when onboarding a hospital or taking over development.
+QSaathi is the hospital queue application in the **queuecare** repository. This directory tracks the product, daily operations, implementation and release checklist together. Start here when onboarding a hospital or taking over development.
 
 | I need to… | Read |
 | --- | --- |

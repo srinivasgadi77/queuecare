@@ -38,7 +38,7 @@ The first reminder is for **next in line**. A visible visit page attempts a spok
 | Blocked | Tap **Play my call** directly. Try a full browser if the scanner opens an embedded view. |
 | Playing | Playback started. Check media volume, Bluetooth output and whether the patient heard it. |
 
-Background alerts use Web Push and require permission. On iPhone follow the page instructions to add MyTurn to the Home Screen, launch it from there, then enable alerts. On Android use a supported browser and allow notifications. Test on the actual device. Locked-screen speech is not guaranteed. Keep a reception fallback for missed calls.
+Background alerts use Web Push and require permission. On iPhone follow the page instructions to add QSaathi to the Home Screen, launch it from there, then enable alerts. On Android use a supported browser and allow notifications. Test on the actual device. Locked-screen speech is not guaranteed. Keep a reception fallback for missed calls.
 
 ## Shared screens, feedback and messaging
 

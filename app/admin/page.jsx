@@ -40,7 +40,7 @@ export default function Admin(){
  useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal])
  function go(i,f='all'){T(i);Q('');F(f);P(0);M(null);N('');E('')}
  function open(action,h,member){E('');N('');K('');C(h?.id||data?.hospitals.find(x=>x.enabled&&!x.demo)?.id||1);R('Reception');L(h?.plan||'Trial');M({action,h,member,rev:data?.rev})}
- if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>MyTurn</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Sign in with the platform owner’s account to manage hospitals and staff.</p><a className="primary full" target="_top" href={signIn("/admin")}>Sign in with {method}</a><a href="/" className="full">Staff sign-in</a></div></main>
+ if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Sign in with the platform owner’s account to manage hospitals and staff.</p><a className="primary full" target="_top" href={signIn("/admin")}>Sign in with {method}</a><a href="/" className="full">Staff sign-in</a></div></main>
  if(!data)return <main>{error||'Opening Super Admin…'}{error&&<button onClick={()=>load()}>Try again</button>}</main>
  const {hospitals:all,threshold,events,now}=data,enabled=all.filter(h=>h.enabled),sum=k=>enabled.reduce((n,h)=>n+h[k],0)
  const avg=sum('count')?Math.round(sum('total')/sum('count'))+' min':'—'
@@ -64,7 +64,7 @@ export default function Admin(){
  const messages=sum('issues')+sum('failed')
  const url=h?.id?portal+'?hospital='+h.id:portal
  const link=hospital=>location.origin+portal+'?hospital='+hospital.id
- const invite=(hospital,m)=>['MyTurn · '+hospital.name,'Role · '+m.role,instructions,m.email,link(hospital)].join('\n')
+ const invite=(hospital,m)=>['QSaathi · '+hospital.name,'Role · '+m.role,instructions,m.email,link(hospital)].join('\n')
  async function copyInvite(hospital,m){
  const text=invite(hospital,m)
  try{await navigator.clipboard.writeText(text);K('Invitation copied. Share it privately with '+m.email)}
@@ -72,7 +72,7 @@ export default function Admin(){
  }
  const trials=enabled.filter(trial).length,delayed=enabled.filter(long).length
  return <div className="adminApp">
- <div className="adSide"><div className="adLogo"><i><Activity/></i><div>MyTurn<small>SUPER ADMIN</small></div></div>
+ <div className="adSide"><div className="adLogo"><i><Activity/></i><div>QSaathi<small>SUPER ADMIN</small></div></div>
  <div className="adNav">{tabs.map((t,i)=>{const Icon=icons[i];return <button key={t} aria-current={tab===i?'page':undefined} onClick={()=>go(i)}><Icon/>{t}</button>})}</div>
  <div className="adProfile"><span className="avatar">SG</span><div><b>Platform owner</b><a href={signOut} target="_top">Sign out</a></div></div></div>
  <div className="adBody">
