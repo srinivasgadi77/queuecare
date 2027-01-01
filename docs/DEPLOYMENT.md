@@ -37,6 +37,16 @@ Use [database checks](DATABASE.md) to verify the schema. The local server alone 
 
 The managed site stays on ChatGPT login. The independent build accepts Cloudflare Access email codes through a self-hosted Access application. The steps below prepare a separate staging environment with fictional data. They do not migrate existing accounts, records or QR codes.
 
+### Free private Worker for synthetic tests
+
+Use this alternative only for the Git-connected queuecare Worker. The public custom-domain instructions below are a separate deployment.
+
+1. Create an empty D1 database named qsaathi-staging. Apply the five reviewed migrations once in order. Never copy real patients into this environment.
+2. In Worker Security enable Access for all traffic on this Worker only. Allow the named tester email and require One-time PIN. Keep the entire test site private, including QR pages, until public path handling has been separately authorized and verified.
+3. Under Worker Settings → Builds set the build variable `D1_ID` to the D1 UUID. Leave `STAFF_HOST` unset. Use `npm run build` and `npx wrangler deploy`. The GitHub export has no Sites project ID. Its [build config](../vite.config.ts) selects the queuecare Worker and qsaathi-staging database in this mode. It enables only the main workers.dev route, disables preview URLs and preserves dashboard runtime variables. The local placeholder ID cannot be used for deployment.
+4. Under runtime variables configure `ACCESS_TEAM` with the team slug, `ACCESS_AUD` with the Access application audience and `STAFF_EMAIL` with the designated owner email. Never commit account-specific values. Staff APIs deny requests without this configuration or a valid signed identity.
+5. Confirm the build logs show DB bound to qsaathi-staging. Check that the address opens the Access gate, then verify the owner's OTP and dashboard in a separate session. A successful build alone cannot verify email delivery.
+
 ### 1. Set up authentication before publishing
 
 1. Create a Cloudflare account and add an active zone. Reserve an unused staging hostname such as `staging.example.com`. Use a fresh staging Worker and database. Keep production separate.

@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-01 · Owner approved private workers.dev staging with synthetic data. Added a Git-connected staging build path to replace the local D1 placeholder when D1_ID is configured. All eleven suites, Android simulation, production build and Wrangler dry run passed. Check [deployment](DEPLOYMENT.md#free-private-worker-for-synthetic-tests) for live validation steps. Managed site unchanged.
+
 - 2027-01-01 · Hosted version 38 · Source 68b8e3f · Owner approved Manager grants and revocations for local Reception and Doctor accounts and preparation of independent [Access email codes](DEPLOYMENT.md#independent-cloudflare-hosting). Manager changes deployed on the managed site with existing ChatGPT identity. Eleven suites, Android simulation, both builds and a staging Wrangler dry run passed. Signed synthetic API tests passed. Cloudflare provisioning, actual email delivery and device checks remain open.
 
 - 2027-01-01 · Version 37 · Source fcef285 · Added the current IST date to the patient header. Verified the year boundary and a device in another time zone.

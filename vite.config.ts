@@ -15,15 +15,22 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
+// Only independent staging builds may opt into the free Workers hostname.
+const stagingDB = !("project_id" in hostingConfig) && !process.env.STAFF_HOST && process.env.D1_ID;
+if (stagingDB && (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(stagingDB) || stagingDB.startsWith("00000000-"))) {
+  throw new Error("D1_ID must be a valid staging database UUID");
+}
+
 const localBindingConfig = {
+  ...(stagingDB ? { name: "queuecare", workers_dev: true, preview_urls: false, keep_vars: true } : {}),
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: stagingDB ? "qsaathi-staging" : "site-creator-d1",
+          database_id: stagingDB || SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
         },
       ]
     : [],
