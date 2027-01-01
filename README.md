@@ -2,7 +2,7 @@
 
 **[Complete project guide](docs/README.md)** · [Delivery tracker](docs/ROADMAP.md) · [Required review before changes](AGENTS.md)
 
-Source snapshot from release 756208c. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
+Source snapshot from release fcef285. The live project ID, account credentials, runtime bindings and patient data are excluded. This export is independent of the live deployment.
 
 Each doctor’s token sequence restarts daily at midnight IST, skipping active numbers. See [daily token rules](docs/FEATURES.md#daily-token-numbering).
 

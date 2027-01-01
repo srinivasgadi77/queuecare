@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-01 · Version 37 · Source fcef285 · Added the current IST date to the patient header. Verified the year boundary and a device in another time zone.
+
 - 2027-01-01 · Hosted version 36 · Source 756208c · Automatic audio preparation and a visible On/Off switch for patient calls. Tested automatic playback, blocked-event recovery, repeat calls and deliberate mute in a simulated patient screen. All ten suites, Android simulation and production build passed. Physical iPhone verification remains open.
 
 - 2027-01-01 · Hosted version 35 · Source 4b47611 · Owner approved daily per-doctor numbering in IST, preserving active tokens, links and history. Added independent visit IDs and dated History rows. Verified by [daily tests](../daily.test.mjs), in-memory API regression tests, a simulated reception screen, the Android test path and production build. No live patient records were used for testing.

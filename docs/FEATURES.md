@@ -10,6 +10,8 @@
 - The patient page shows hospital, patient, doctor, token, room and floor, check-in status and an estimate when available. Times display in India Standard Time.
 - **Call next** moves the first waiting patient to current and completes any previous consultation. Check presence before confirming. **Finish visit** leaves the remaining queue intact. **Call again** creates a fresh call ID for the current patient. Wait at least 10 seconds between repeat calls.
 
+The patient header shows the date of the latest queue update in IST above the hospital name. It changes on the first update after midnight, even for a token issued yesterday.
+
 ## Daily token numbering
 
 - Each doctor in each hospital has an independent counter. Midnight in India (00:00 IST, 18:30 UTC the previous day) starts a new calendar day. The first registration normally receives A-01, B-01 or the corresponding doctor prefix.

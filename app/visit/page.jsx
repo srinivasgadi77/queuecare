@@ -65,7 +65,7 @@ export default function Visit(){
  }catch(e){H(e.message==='409'?'The queue changed. Check your current status and try again.':'Could not confirm the change. Check your status or contact reception.');M('')}
  finally{B(false);changing.current=false}
  }
- return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><PatientHeader hospital={x?.hospital}/>
+ return <main className="visit"><link rel="manifest" href="/visit.webmanifest"/><PatientHeader hospital={x?.hospital} now={x?.now}/>
  {x?.state==='called'&&!offline&&<div className="callNotice" role="alert" key={x.callId||x.recalls}>
  <strong>{x.token} · Your turn</strong>
  <span>Please go to {x.room}</span>
