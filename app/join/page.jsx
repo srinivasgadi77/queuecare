@@ -31,7 +31,7 @@ export default function Join(){
  {!!board?.docs.length&&<>
  <p>Select your doctor</p>
  {board.docs.map(d=><button type="button" key={d.code} disabled={d.full||busy} aria-pressed={code===d.code} className="docPick" onClick={()=>pick(d.code)}>
- <span>{d.name}<small>{d.location}</small><small>{d.full?'Queue full':[d.pause,d.waiting+' waiting',d.minutes===null?'':d.minutes?'About '+d.minutes+' min':'No wait'].filter(Boolean).join(' · ')}</small></span>
+ <span>{d.name}<small>Queue {d.code} · {d.location}</small><small>{d.full?'Queue full':[d.pause,d.waiting+' waiting',d.minutes===null?'':d.minutes?'About '+d.minutes+' min':'No wait'].filter(Boolean).join(' · ')}</small></span>
  {code===d.code&&<CheckCircle2/>}</button>)}
  <label>Patient name<input required name="name" autoComplete="name" maxLength={50} placeholder="Full name"/></label>
  <label>Mobile number (+91)<input required name="phone" autoComplete="tel-national" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} placeholder="10-digit mobile number"/></label>

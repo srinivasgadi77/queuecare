@@ -16,7 +16,7 @@ assert.deepEqual(roomOccupants(docs,entry),['Dr Rao'])
 assert.deepEqual(roomOccupants(docs,entry,1),['Dr Rao'])
 assert.deepEqual(roomOccupants(docs,{...entry,room:'102'}),[])
 assert.deepEqual(roomOccupants(docs,{...entry,floor:'3'}),[])
-assert.deepEqual(roomOccupants(docs,{...entry,name:'dr rao'}),[])
+assert.deepEqual(roomOccupants(docs,{...entry,name:'dr rao'}),['Dr Rao'])
 assert.deepEqual(roomOccupants(docs,{...entry,room:'b-2',floor:'GF'}),['Dr Jain'])
 assert.deepEqual(roomOccupants([],entry),[])
 const shared=[...docs,{...entry,name:'Dr Sen'}]
@@ -31,21 +31,21 @@ const react={...require('react'),useState:()=>[pending,value=>{pending=value}],u
 const mod={exports:{}}
 new Function('module','exports','require','FormData','requestAnimationFrame',bundle.outputFiles[0].text)(
  mod,mod.exports,id=>id==='react'?react:require(id),class{constructor(fields){return Object.entries(fields)}},fn=>fn())
-for(const index of [null,1]){
+for(const index of [null,1])for(const candidate of [entry,{...entry,name:'Dr Rao'}]){
  const writes=[]
  const render=()=>mod.exports.default({docs,index,busy:false,run:async(...args)=>{writes.push(args);return true}}).props.children
- const submit=()=>render()[0].props.onSubmit({preventDefault(){},currentTarget:entry})
+ const submit=()=>render()[0].props.onSubmit({preventDefault(){},currentTarget:candidate})
  submit()
  const [form,warning]=render()
  assert(form.props.hidden)
  const html=renderToStaticMarkup(createElement(mod.exports.RoomConfirmation,warning.props))
- for(const value of ['Room # 101 · Floor 1','Dr Rao','Dr Shah','Cancel',index===null?'Confirm and add':'Confirm and update'])assert(html.includes(value))
+ for(const value of ['Room # 101 · Floor 1','Dr Rao',candidate.name,'Cancel',index===null?'Confirm and add':'Confirm and update'])assert(html.includes(value))
  warning.props.cancel()
  assert(!render()[0].props.hidden)
  assert.equal(writes.length,0)
  submit()
  await render()[1].props.confirm()
- assert.deepEqual(writes,[[index===null?'doctor':'settings',entry]])
+ assert.deepEqual(writes,[[index===null?'doctor':'settings',{...candidate,confirmRoomSharing:true}]])
  pending=null
 }
 console.log('Room matching, shared locations, confirmation, cancellation and update passed')

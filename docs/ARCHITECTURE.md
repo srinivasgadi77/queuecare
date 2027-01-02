@@ -57,4 +57,4 @@ The desk projects the signed-in hospital membership into the header. Super Admin
 
 ## Room sharing
 
-[Doctor form](../app/doctor-form.jsx) checks the active roster in the current hospital using the normal room and floor labels. The confirmation is a UI warning. It submits the original form values only on confirmation. The existing server revision check prevents a stale roster from overwriting concurrent changes. No API or storage changes are required.
+[Doctor form](../app/doctor-form.jsx) checks the active roster in the current hospital using the normal room and floor labels. The desk API uses the same roomOccupants helper and requires an explicit confirmRoomSharing boolean set to true for shared assignments, including identical doctor names. The warning lists active doctors and queue codes, excluding the record being edited. Cancel keeps the form without submitting. A confirmed save still checks the role, roster revision and doctor limit. The confirmation flag is never stored.

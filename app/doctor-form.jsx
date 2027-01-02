@@ -8,7 +8,7 @@ export function RoomConfirmation({details,occupants,adding,busy,cancel,confirm})
   <div role="alert" className="roomWarning">
    <strong><TriangleAlert size={18} aria-hidden="true"/>Room already assigned</strong>
    <p>{roomLabel(details)} is already assigned to {new Intl.ListFormat('en-IN').format(occupants)}.</p>
-   <p>Would you like to assign this room to {details.name.trim()} as well?</p>
+   <p>Would you like to share this room with {adding?'the new doctor':'the doctor you are updating'} ({details.name.trim()})?</p>
   </div>
   <button type="button" className="primary" disabled={busy} onClick={confirm}>{adding?'Confirm and add':'Confirm and update'}</button>
   <button type="button" className="outline" disabled={busy} autoFocus onClick={cancel}>Cancel</button>
@@ -33,7 +33,7 @@ export default function DoctorForm({docs,index,run,busy,children}){
   requestAnimationFrame(()=>form.current?.elements.namedItem('room')?.focus())
  }
  async function confirm(){
-  if(!busy&&!await run(action,pending.details))cancel()
+  if(!busy&&!await run(action,{...pending.details,confirmRoomSharing:true}))cancel()
  }
  return <>
   <form ref={form} hidden={!!pending} className="doctorForm" onSubmit={submit}>{children}</form>

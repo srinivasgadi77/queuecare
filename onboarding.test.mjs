@@ -401,3 +401,27 @@ try{
  await independent(cf.desk,'reception',403,staffList)
  console.log('Independent admin and staff APIs verified with signed test identities and spoofed headers')
 }finally{globalThis.fetch=beforeAuth}
+
+// Same-name profiles may share a room after explicit confirmation. Hospital 3
+// already has an archived profile, so visible and stored indices differ.
+const directory=await call(admin,'owner')
+await call(admin,'owner',{...record,action:'edit',id:3,rev:directory.rev,limit:3})
+const baseline=await call(desk,'manager')
+const firstDoc=baseline.docs[0]
+const sameRoom={...doc,action:'doctor',rev:baseline.rev,name:firstDoc.name,room:firstDoc.room,floor:firstDoc.floor}
+await call(desk,'reception',sameRoom,400)
+assert.equal((await call(desk,'manager')).rev,baseline.rev)
+const pair=await call(desk,'reception',{...sameRoom,confirmRoomSharing:true})
+assert.equal(pair.docs.length,2)
+assert.notEqual(pair.docs[0].code,pair.docs[1].code)
+const moved=await call(desk,'manager',{...sameRoom,action:'settings',doc:1,rev:pair.rev,room:'809'})
+const backToShared={...sameRoom,action:'settings',doc:1,rev:moved.rev}
+await call(desk,'manager',backToShared,400)
+await call(desk,'reception',{...backToShared,confirmRoomSharing:true},403)
+const restored=await call(desk,'manager',{...backToShared,confirmRoomSharing:true})
+assert.equal(restored.docs[0].room,restored.docs[1].room)
+assert.equal(restored.docs[0].floor,restored.docs[1].floor)
+assert.equal(restored.docs[0].mobile,firstDoc.mobile)
+await call(desk,'manager',{...backToShared,confirmRoomSharing:true},409)
+await call(desk,'manager',{...backToShared,minutes:17,rev:restored.rev})
+console.log('Confirmed same-name room sharing persisted through reception and manager APIs')

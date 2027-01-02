@@ -25,7 +25,7 @@ GET the desk for the selected hospital. The response includes `rev`, `hospitalId
 
 | Actions | Other inputs and effects |
 | --- | --- |
-| `doctor`, `settings`, `archive` | For creation or editing supply name, room, floor, minutes and lead. |
+| `doctor`, `settings`, `archive` | For creation or editing supply name, room, floor, minutes and lead. For a shared assignment send `confirmRoomSharing: true` only after staff confirmation. Missing confirmation returns 400. |
 | `add` | name, phone, here and opt. Refresh the returned desk to identify the ticket. |
 | `next`, `finish`, `recall` | Advance, finish or repeat. Only recall needs the current token. |
 | `pause`, `resume`, `break`, `delay` | Break takes duration in minutes. Delay adds five minutes. |

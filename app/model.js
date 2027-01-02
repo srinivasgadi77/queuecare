@@ -71,11 +71,11 @@ export function roomOccupants(docs,details,index=null){
  const location=key(details)
  const name=details.name.trim().toLowerCase()
  if(!name||!roomNumber(details.room)||!floorNumber(details.floor))return []
- if(index!==null&&docs[index]&&key(docs[index])===location)return []
+ const current=index===null?null:docs[index]
+ const unchanged=current&&key(current)===location
  const matches=docs.filter((d,i)=>i!==index&&!d.archived&&key(d)===location)
- // Leave duplicate registrations to the existing validation error.
- if(matches.some(d=>d.name.trim().toLowerCase()===name&&roomLabel(d).toLowerCase()===roomLabel(details).toLowerCase()))return []
- return matches.map(d=>d.name)
+ if(unchanged&&(current.name.trim().toLowerCase()===name||!matches.some(d=>d.name.trim().toLowerCase()===name)))return []
+ return matches.map(d=>d.code?d.name+' (Queue '+d.code+')':d.name)
 }
 
 export function doctor(name,room,code,minutes=10,lead=10,floor=''){
@@ -122,7 +122,8 @@ export function change(s,b,now){
  check(name&&room&&Number.isInteger(m)&&m>=1&&m<=180&&Number.isInteger(l)&&l>=0&&l<=120,'Check doctor details')
  const mobile=String(b.mobile??d?.mobile??'').trim().replace(/[ +()-]/g,'').replace(/^91(?=\d{10}$)/,'')
  check(!mobile||/^[6-9]\d{9}$/.test(mobile),'Enter a valid 10-digit doctor mobile number')
- check(!s.docs.some(x=>x!==d&&!x.archived&&x.name.toLowerCase()===name.toLowerCase()&&roomLabel(x).toLowerCase()===roomLabel({room,floor}).toLowerCase()),'This doctor is already registered in this room.')
+ const occupants=roomOccupants(s.docs,{name,room,floor},a==='doctor'?null:b.doc)
+ check(!occupants.length||b.confirmRoomSharing===true,'This room is already assigned. Please confirm that the doctors will share it.')
  if(a==='doctor'){
  check(s.docs.filter(x=>!x.archived).length<(b.allowedDoctors??26),'Doctor limit reached. Contact the platform owner.')
  s.docs.push({...doctor(name,room,doctorCode(s.docs.length),m,l,floor),mobile});return

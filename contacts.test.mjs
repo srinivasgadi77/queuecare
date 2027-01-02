@@ -28,7 +28,7 @@ assert.equal(view().rows.length,12)
 assert.equal(view({page:10}).rows.length,8)
 a.floor='1'
 const s={docs:[a,doctor('Second','405','B')]}
-assert.throws(()=>change(s,{doc:1,action:'settings',name:'Dr One',room:'101',minutes:10,lead:5,floor:'1'},now),/already registered/)
+assert.throws(()=>change(s,{doc:1,action:'settings',name:'Dr One',room:'101',minutes:10,lead:5,floor:'1'},now),/confirm that the doctors/)
 a.held.push({token:'A-99'})
 for(const action of ['hold','here','update'])assert.throws(()=>change(s,{doc:0,action,token:'A-99'},now),/waiting/)
 assert.equal(a.held.length,1)
