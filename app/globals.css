@@ -147,3 +147,9 @@ dialog .hospitalName{font-size:18px;margin-bottom:12px}
  .staffProfile .profileInfo{position:static;width:100%}
  .hospitalName .staffProfile+.staffExit{margin-left:auto}
 }
+
+.doctorForm[hidden]{display:none}
+.roomWarning{background:#fff8eb;border:1px solid #ebce96;border-radius:12px;padding:16px;line-height:1.5;overflow-wrap:anywhere}
+.roomWarning strong{display:flex;align-items:center;gap:8px;color:#854605}
+.roomWarning p{margin:10px 0 0}
+.roomConfirmation button{justify-content:center;min-height:44px}

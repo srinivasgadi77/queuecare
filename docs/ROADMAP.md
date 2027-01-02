@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-02 · Added room sharing confirmation to doctor creation and location changes. Cancel preserves the form. Existing permissions and duplicate registration checks remain in place.
+
 - 2027-01-02 · Android foreground call playback now uses an unlocked audio context first and tries to resume interrupted sound. Added a preparation button while waiting and simulated next, call and recall checks. Real-device confirmation remains open.
 
 - 2027-01-02 · Added hospital-specific Manager and Reception profiles, grant-time name entry and owner name corrections for existing logins.

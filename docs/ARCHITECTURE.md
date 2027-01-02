@@ -54,3 +54,7 @@ Grant, revoke, hospital activation changes and initial manager assignment mark t
 ## Staff profiles
 
 The desk projects the signed-in hospital membership into the header. Super Admin can rename a staff profile through the existing revision-checked directory write. A name-only edit does not trigger email reconciliation.
+
+## Room sharing
+
+[Doctor form](../app/doctor-form.jsx) checks the active roster in the current hospital using the normal room and floor labels. The confirmation is a UI warning. It submits the original form values only on confirmation. The existing server revision check prevents a stale roster from overwriting concurrent changes. No API or storage changes are required.

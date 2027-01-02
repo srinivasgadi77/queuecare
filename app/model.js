@@ -65,6 +65,19 @@ export function roomLabel(d){
  const level=/^(?:g|gf|ground)$/i.test(floor)?'Ground floor':/^basement$/i.test(floor)?'Basement':'Floor '+floor
  return 'Room # '+room+(floor?' · '+level:'')
 }
+// The desk supplies only doctors at the selected hospital, in visible order.
+export function roomOccupants(docs,details,index=null){
+ const key=d=>roomLabel(d).toLowerCase().replace(/\s+/g,' ')
+ const location=key(details)
+ const name=details.name.trim().toLowerCase()
+ if(!name||!roomNumber(details.room)||!floorNumber(details.floor))return []
+ if(index!==null&&docs[index]&&key(docs[index])===location)return []
+ const matches=docs.filter((d,i)=>i!==index&&!d.archived&&key(d)===location)
+ // Leave duplicate registrations to the existing validation error.
+ if(matches.some(d=>d.name.trim().toLowerCase()===name&&roomLabel(d).toLowerCase()===roomLabel(details).toLowerCase()))return []
+ return matches.map(d=>d.name)
+}
+
 export function doctor(name,room,code,minutes=10,lead=10,floor=''){
  return {name,room,floor,code,minutes,lead,q:[],held:[],past:[],current:null,extra:0,n:0,log:[]}
 }

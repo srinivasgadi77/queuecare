@@ -1,6 +1,7 @@
 "use client"
 import {portal,method,signIn,signOut,sitesLogin,loginHelp} from './login'
 import Team from './team'
+import DoctorForm from './doctor-form'
 import Recall from './recall'
 import Station from './station'
 import {Ticket,Doctor} from './doctor'
@@ -138,11 +139,11 @@ export default function Page(){
  <dialog className={modal==='Registration & TV'?'poster':''} ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)open('')}}><div className="hospitalName">{s.hospital}</div><div className="line"><h2>{modal}</h2><span className="spacer"/><button disabled={busy} onClick={()=>open('')} aria-label="Close"><X/></button></div>
  {modal==='Registration & TV'&&<Station {...{s,manager,run,busy}}/>}
  {modal==='Add patient'&&<form onSubmit={form('add')}><p>{d.name} · {token(d,nextNumber(d,now))} · Position {d.q.length+1} · {indefinite?'Paused':wait(d,d.q.length,now)+' min estimated'}</p><label>Patient name or alias<input name="name" required maxLength={50}/></label><label>Mobile (+91, optional)<input type="tel" name="phone" placeholder="10 digits" inputMode="tel"/></label><label><input type="checkbox" name="opt"/> Patient agreed to WhatsApp updates {s.live?'':'(preview only)'}</label><small>{s.demo?'Demo only. Use fictional details.':s.live?'Updates will be sent automatically.':'Patients can enable phone alerts on their visit page. WhatsApp is in preview.'}</small><small>Generate token & QR for</small><div className="line tools"><button className="outline" value="expected" disabled={busy}>Expected patient</button><button className="primary" value="arrived" disabled={busy}>Patient here</button></div></form>}
- {(modal==='Settings'&&manager||addDoc)&&<form key={modal} onSubmit={form(addDoc?'doctor':'settings')}>
+ {(modal==='Settings'&&manager||addDoc)&&<DoctorForm key={modal} docs={s.docs} index={addDoc?null:idx} run={run} busy={busy}>
  {inputs(addDoc?null:d)}
  <button className="primary" disabled={busy}>{addDoc?'Add doctor':'Save changes'}</button>
  {!addDoc&&<><button type="button" onClick={()=>open(s.demo?'Demo mode':'Clear history')}>{s.demo?'Remove demo data':'Clear visit and message history'}</button>
- {!s.demo&&<button type="button" className="warn" onClick={()=>open('Remove doctor')}>Remove doctor</button>}</>}</form>}
+ {!s.demo&&<button type="button" className="warn" onClick={()=>open('Remove doctor')}>Remove doctor</button>}</>}</DoctorForm>}
  {modal==='Remove doctor'&&manager&&<><p>Remove {d.name} from the active list and free one doctor slot? This archives the profile and its visit history. You must close all visits and revoke any assigned doctor login first.</p><button className="primary" disabled={busy} onClick={()=>run('archive')}>Confirm removal</button></>}
  {modal==='Visit QR code'&&p&&<><Ticket p={p} d={d}/><button className="primary full" disabled={busy} onClick={()=>open('Add patient')}><Plus/>Register next patient</button></>}
  {modal==='Patient'&&p&&<><p>{p.token} · {p.name} · {p.phone?'+91 '+p.phone:'No mobile'}</p>
