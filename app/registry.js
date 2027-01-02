@@ -37,6 +37,7 @@ export function can(role,action){
 export function visible(s,h,m){
  const {docs,rev,lock,demo}=s
  const info={rev,lock,demo,hospital:h.name,hospitalId:h.id,role:m.role}
+ if(['Reception','Manager'].includes(m.role))info.profile={name:m.displayName||'',email:m.email}
  if(m.role!=='Doctor')return {...info,joinKey:s.joinKey,tvKey:s.tvKey,limit:h.limit??26,docs:docs.filter(d=>!d.archived).map(d=>({...d,mobile:m.role==='Reception'?undefined:d.mobile,past:d.past.map(({key,feedback,...p})=>m.role==='Reception'?p:{...p,feedback})}))}
  const d=docs[m.doc]
  const brief=p=>p&&({name:p.name,token:p.token,visitId:p.visitId,callId:p.callId,recalledAt:p.recalledAt,expected:p.expected,here:p.here})
@@ -70,6 +71,13 @@ export function edit(r,b,now,s,owner){
  check(email.length<=200&&/^[^\s@*,;<>]+@[^\s@*,;<>]+\.[^\s@*,;<>]+$/.test(email)&&email!==owner.toLowerCase(),'Use a valid email other than the owner account')
  return email
  }
+ function displayName(value){
+  if(value===undefined)return ''
+  check(typeof value==='string'&&value.length<=64,'Enter a staff name of up to 64 characters')
+  const text=value.trim().replace(/\s+/g,' ')
+  check(text&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(text),'Enter a valid staff name')
+  return text
+ }
  const name=str(b.name),area=str(b.area)
  if(b.action==='create'||b.action==='edit'){
  check(name,'Enter the hospital name')
@@ -84,7 +92,7 @@ export function edit(r,b,now,s,owner){
  h={id:r.next++,enabled:true,members:[],plan:'Trial',rate:0,due:new Date(now+19800000+86400000*r.trial).toISOString().slice(0,10)}
  if(String(b.managerEmail??'').trim()){
  const email=loginEmail(b.managerEmail)
- h.members.push({email,role:'Manager',doc:null})
+ h.members.push({email,role:'Manager',doc:null,displayName:displayName(b.displayName??(supervisor||undefined))})
  r.events.unshift({at:now,action:'Granted Manager access to '+email,hospital:name})
  }
  r.hospitals.push(h);event='Added hospital'
@@ -111,7 +119,13 @@ export function edit(r,b,now,s,owner){
  check(!s.demo,'Clear demo data in Reception before adding staff.')
  const doc=b.role==='Doctor'?num(b.doc,s.docs.length-1):null
  if(b.role==='Doctor')check(b.doc!==''&&s.docs[doc]&&!s.docs[doc].archived,'Select an active doctor first')
- h.members.push({email,role:b.role,doc});event='Granted '+b.role+' access to '+email
+ h.members.push({email,role:b.role,doc,...(b.role==='Doctor'?{}:{displayName:displayName(b.displayName)})});event='Granted '+b.role+' access to '+email
+ }else if(b.action==='renameStaff'){
+ const target=h.members.find(m=>m.email===b.email)
+ check(target&&['Manager','Reception'].includes(target.role),'Choose a manager or receptionist')
+ check(b.displayName!==undefined,'Enter a staff name')
+ target.displayName=displayName(b.displayName)
+ event='Updated '+target.role+' display name for '+target.email
  }else if(b.action==='revoke'){
  check(h.members.some(m=>m.email===b.email),'User not found')
  h.members=h.members.filter(m=>m.email!==b.email);event='Revoked access for '+b.email

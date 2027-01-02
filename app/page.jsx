@@ -8,6 +8,21 @@ import {QrCode} from 'lucide-react'
 import {useState,useEffect,useRef} from 'react'
 import {Activity,LayoutList,History,Settings2,Plus,Clock3,Users,Pause,Play,Check,MessageCircle,Search,Ellipsis,X,ChevronsUpDown,Stethoscope,Send,Timer,CalendarDays,UserRoundCheck,CheckCheck} from 'lucide-react'
 import {atTime,schedule,breaks,wait,time,minute,token,nextNumber,visitId,visitRef,visitDate,roomLabel,roomNumber} from './model'
+function HospitalHeader({s}){
+ const profile=s.profile
+ const label=profile?.name||profile?.email||''
+ const parts=label.split(/\s+/)
+ const initials=[parts[0],...(parts.length>1?[parts.at(-1)]:[])].map(word=>Array.from(word)[0]).join('').toUpperCase()
+ return <div className="hospitalName">
+  {s.hospital}{!profile&&<span>{s.role}</span>}
+  {s.role==='Manager'&&!s.demo&&<Team key={s.hospitalId} hospital={s.hospital} hospitalId={s.hospitalId}/>}
+  {profile&&<details className="staffProfile">
+   <summary><i aria-hidden="true">{initials}</i><div><strong dir="auto">{label}</strong><small>{s.role==='Reception'?'Receptionist':'Manager'}</small></div><ChevronsUpDown size={15}/></summary>
+   <div className="profileInfo"><small>Signed in as</small>{profile.email}<small>Hospital</small>{s.hospital}</div>
+  </details>}
+  <a className="staffExit" target="_top" href={signOut}>Sign out</a>
+ </div>
+}
 export default function Page(){
  const [s,S]=useState(),[idx,I]=useState(0),[view,V]=useState('Queue'),[tab,T]=useState('Waiting'),[query,Q]=useState(''),[modal,M]=useState(''),[selection,P]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[now,N]=useState(0)
  const reason=useRef(),reads=useRef(0),lock=useRef(false),offset=useRef(0),dialog=useRef()
@@ -84,7 +99,7 @@ export default function Page(){
  <small>QSaathi uses the consultation length to estimate each waiting patient’s turn.</small>
  {!d&&s.role==='Reception'&&<small>Check the details before saving. Only a manager or the owner can change them later.</small>}</>
  if(!s.docs.length)return <><header><nav><b><i><Activity/></i>QSaathi</b><span className="spacer"/>{s.role==='Owner'&&<a className="ownerLink" href="/admin">Super Admin</a>}</nav></header>
- <main className="visit"><div className="hospitalName">{s.hospital}<span>{s.role}</span> {s.role==='Manager'&&!s.demo&&<Team key={s.hospitalId} hospital={s.hospital} hospitalId={s.hospitalId}/>}<a className="staffExit" target="_top" href={signOut}>Sign out</a></div>
+ <main className="visit"><HospitalHeader s={s}/>
  <div className="panel pad"><h2>Add the first doctor</h2><p>0 of {s.limit} doctor slots used. Add a doctor to start registering patients.</p>
  <form onSubmit={form('doctor')}>{inputs()}<button className="primary" disabled={busy}><Plus/>Add doctor</button></form>
  {error&&<p role="alert" className="warn">{error}</p>}</div></main></>
@@ -96,8 +111,8 @@ export default function Page(){
  const feed=list=>list.map(m=><article key={m.id}><div className="line"><strong>{m.token}</strong><small>{visitDate(m.at)} · {time(m.at)}</small></div><p>{m.info}</p><small className={m.state==='Preview'||m.state==='Accepted'?'green':'warn'}><CheckCheck size={15}/>{m.state==='Preview'?'Preview only':m.state}</small></article>)
  const clinical=view==='Doctor'||s.role==='Doctor',manager=['Owner','Manager'].includes(s.role)
  const addDoc=modal==='Add doctor'
- return <><header><nav><b><i><Activity/></i>QSaathi</b>{['Queue','Doctor','History','WhatsApp'].map((v,j)=>s.role==='Doctor'&&j!==1?null:<button key={v} className={v===view?'active':''} onClick={()=>switchTo(v)}>{[<LayoutList/>,<Stethoscope/>,<History/>,<MessageCircle/>][j]}{j===0?'Reception':j===3?'Messages':v}</button>)}<span className="spacer"/><small className="clock"><Clock3/>{time(now)} IST</small>{s.role==='Owner'&&<a href="/admin" className="ownerLink">Super Admin</a>}{!clinical&&manager&&<button className="avatar"  onClick={()=>open('Settings')} title="Reception settings">RE</button>}</nav></header>
- <main><div className="hospitalName">{s.hospital}<span>{s.role}</span> {s.role==='Manager'&&!s.demo&&<Team key={s.hospitalId} hospital={s.hospital} hospitalId={s.hospitalId}/>}<a className="staffExit" target="_top" href={signOut}>Sign out</a></div><div className="line title"><h1>{clinical?'Doctor console':view==='Queue'?'Patient queue':view==='History'?'Visit history':'WhatsApp updates'}</h1>{s.demo&&!clinical&&<button className="demo" onClick={()=>open('Demo mode')}>Demo mode</button>}<span className="spacer"/> {view==='Queue'&&<button className="outline stationBtn" onClick={()=>open('Registration & TV')}><QrCode/>Registration & TV</button>}{clinical?<small className="green"><span className="dot"/>Sync every 5s</small>:<button className="primary" onClick={()=>open('Add patient')}><Plus/>Add patient</button>}</div>
+ return <><header><nav><b><i><Activity/></i>QSaathi</b>{['Queue','Doctor','History','WhatsApp'].map((v,j)=>s.role==='Doctor'&&j!==1?null:<button key={v} className={v===view?'active':''} onClick={()=>switchTo(v)}>{[<LayoutList/>,<Stethoscope/>,<History/>,<MessageCircle/>][j]}{j===0?'Reception':j===3?'Messages':v}</button>)}<span className="spacer"/><small className="clock"><Clock3/>{time(now)} IST</small>{s.role==='Owner'&&<a href="/admin" className="ownerLink">Super Admin</a>}{!clinical&&manager&&<button className="avatar"  onClick={()=>open('Settings')} title="Reception settings"><Settings2 size={18}/></button>}</nav></header>
+ <main><HospitalHeader s={s}/><div className="line title"><h1>{clinical?'Doctor console':view==='Queue'?'Patient queue':view==='History'?'Visit history':'WhatsApp updates'}</h1>{s.demo&&!clinical&&<button className="demo" onClick={()=>open('Demo mode')}>Demo mode</button>}<span className="spacer"/> {view==='Queue'&&<button className="outline stationBtn" onClick={()=>open('Registration & TV')}><QrCode/>Registration & TV</button>}{clinical?<small className="green"><span className="dot"/>Sync every 5s</small>:<button className="primary" onClick={()=>open('Add patient')}><Plus/>Add patient</button>}</div>
  {!clinical&&<div className="roster"><small>{s.docs.length} of {s.limit} doctor slots used{!canAdd?' · Limit reached':''}</small><button className="outline" disabled={busy||!canAdd} onClick={()=>open('Add doctor')}><Plus/>Add doctor</button></div>}
  <div className="line doctor"><Stethoscope/><select aria-label="Select doctor" value={idx} onChange={e=>home(+e.target.value)}>{s.docs.map((x,j)=><option value={j} key={j}>{x.name} · {roomLabel(x)}</option>)}</select><ChevronsUpDown/>{!clinical&&manager&&<button className="square" onClick={()=>open('Settings')} aria-label="Doctor settings"><Settings2/></button>}<span className="spacer"/><small><Timer/>{d.minutes} min per visit</small>{!d.pause&&<button className="outline" disabled={busy} onClick={()=>run('break',{duration:10})}>10 min break</button>}{!d.pause&&<div className="breakPicker"><select aria-label="Take a doctor break" value="" disabled={busy} onChange={e=>run('break',{duration:Number(e.target.value)})}><option disabled value="">Break length</option>{breaks.map(m=><option key={m} value={m}>{m} min</option>)}</select><ChevronsUpDown/></div>}<button className="outline" onClick={()=>run(d.pause?'resume':'pause')} disabled={busy}>{d.pause?<Play/>:<Pause/>}{d.pause?'Resume now':'Pause queue'}</button></div>
  {error&&!modal&&<p className="warn">{error}</p>}

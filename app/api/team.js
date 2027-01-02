@@ -19,7 +19,7 @@ export async function team(db,r,h,s,member,b,owner,env={DB:db}){
    if(!permitted(h.members.find(m=>m.email===email)?.role))return denied()
   }else return denied()
   try{
-   edit(r,{id:h.id,action:operation,role,email,doc},Date.now(),s,owner)
+   edit(r,{id:h.id,action:operation,role,email,doc,displayName:b.displayName},Date.now(),s,owner)
   }catch(e){return reply({error:e.message},400)}
   r.events[0].action+=' by Manager '+member.email
   markPending(r,env)
@@ -32,7 +32,7 @@ export async function team(db,r,h,s,member,b,owner,env={DB:db}){
  }
  return reply({
   emailSync:syncStatus(r,env),directoryRev:r.rev,deskRev:s.rev,
-  members:h.members.filter(m=>permitted(m.role)).map(({email,role,doc})=>({email,role,doc})),
+  members:h.members.filter(m=>permitted(m.role)).map(({email,role,doc,displayName})=>({email,role,doc,displayName})),
   doctors:s.docs.flatMap((d,id)=>d.archived?[]:[{id,name:d.name,code:d.code}])
  })
 }

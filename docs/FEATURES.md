@@ -77,3 +77,9 @@ Managers open **Staff access** on the hospital desk to grant or revoke Reception
 ## Staff sign-in
 
 With automatic sync configured, save the staff role once. Super Admin can check Staff access and use Sync now. Share the hospital link privately. The staff member requests a code at sign-in. Removing the last enabled role removes the email from the managed group. Manual and ChatGPT sign-in setups remain available.
+
+### Staff profiles
+
+Enter a name when granting Reception or Manager access. During hospital creation the manager contact name also supplies the initial profile name when a manager login is created. Later contact edits do not rename an account. Super Admin can open **Staff access** and choose **Add name** or **Edit name** without revoking the login. Managers can enter a receptionist’s name during the grant.
+
+The desk shows the signed-in staff member’s name and role beside the hospital name, including before the first doctor is added. Select the profile to check the email and hospital. Existing unnamed accounts display their own email until named.

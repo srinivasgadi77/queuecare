@@ -90,3 +90,7 @@ Desk actions `doctor` and `settings` accept optional `mobile`. Omission preserve
 Owner overview and manager team results include emailSync (manual, pending, updating, failed, synced or null on Sites). An owner can POST action sync with current rev and the usual owner header to /admin/api. No client-supplied group, credentials or address list is accepted. A saved role remains committed if the provider fails. Check sync status separately.
 
 Only owners receive emailIssue on sync failures. It contains a fixed diagnostic or HTTP status. Provider response bodies and credentials are excluded.
+
+## Staff profiles
+
+Manager and Reception desk results include profile with name and email for the signed-in membership only. Grants accept displayName (up to 64 characters). Owner action renameStaff takes id, email, displayName and rev. It preserves role, email and Cloudflare membership.

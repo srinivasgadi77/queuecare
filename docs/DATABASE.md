@@ -48,3 +48,5 @@ Each new visit has a permanent random `visitId` distinct from its expiring QR ke
 ## Staff sync state
 
 Optional registry JSON field staffSync holds status, target group ID, completion timestamp or a temporary lease ID and expiry. Changes use registry revision checks. No migration or credential storage is needed.
+
+Hospital memberships can include displayName for Manager and Reception. Missing names remain valid. The desk falls back to the verified membership email. No schema change is needed.

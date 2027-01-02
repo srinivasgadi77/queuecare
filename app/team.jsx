@@ -30,7 +30,7 @@ export default function Team({hospital,hospitalId}){
  function grant(e){
   e.preventDefault()
   const values=new FormData(e.currentTarget)
-  request('grant',{email:values.get('email'),role,doc:role==='Doctor'?Number(values.get('doc')):null})
+  request('grant',{...(role==='Reception'?{displayName:values.get('displayName')}:{}),email:values.get('email'),role,doc:role==='Doctor'?Number(values.get('doc')):null})
  }
  async function copy(m){
   const link=location.origin+'/?hospital='+hospitalId
@@ -45,6 +45,7 @@ export default function Team({hospital,hospitalId}){
    <div className="line"><h2>Staff access</h2><span className="spacer"/><button disabled={busy} aria-label="Close" onClick={()=>dialog.current.close()}><X/></button></div>
    <p>{hospital} · Sign in with {method}</p>
    {data&&<form key={data.directoryRev} onSubmit={grant}>
+    {role==='Reception'&&<label>Receptionist name<input name="displayName" maxLength={64} required/></label>}
     <label>Staff email<input name="email" type="email" maxLength={200} placeholder="name@hospital.in" required/></label>
     <label>Role<select value={role} onChange={e=>setRole(e.target.value)}><option>Reception</option><option disabled={!data.doctors.length}>Doctor</option></select></label>
     {role==='Doctor'?<label>Assigned doctor<select name="doc" required defaultValue=""><option value="" disabled>Select doctor</option>{data.doctors.map(d=><option key={d.id} value={d.id}>{d.name} · {d.code}</option>)}</select></label>:!data.doctors.length&&<small>Add a doctor before assigning a Doctor login.</small>}
@@ -57,7 +58,7 @@ export default function Team({hospital,hospitalId}){
    {!data&&!busy&&<button className="outline full" onClick={()=>request('list')}>Reload staff list</button>}
    {data&&<><h3>Reception and doctors ({data.members.length})</h3>
     {data.members.map(m=><div className="teamMember" key={m.email}>
-     <b>{m.email}</b><small>{m.role}{m.role==='Doctor'?' · '+data.doctors.find(d=>d.id===m.doc)?.name:''}</small>
+     <b>{m.displayName||m.email}</b>{m.displayName&&<small>{m.email}</small>}<small>{m.role}{m.role==='Doctor'?' · '+data.doctors.find(d=>d.id===m.doc)?.name:''}</small>
      {remove===m.email?<><p>Revoke access to this hospital?</p><div className="line"><button onClick={()=>setRemove('')}>Keep access</button><button className="danger" disabled={busy} onClick={()=>request('revoke',{email:m.email})}>Confirm revoke</button></div></>:
       <div className="line"><button disabled={busy} onClick={()=>copy(m)}><Copy size={15}/>Copy invitation</button><button className="warn" disabled={busy} onClick={()=>setRemove(m.email)}>Revoke</button></div>}
     </div>)}</>}

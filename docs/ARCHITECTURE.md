@@ -50,3 +50,7 @@ The managed build uses the existing Sites gateway. The independent build uses [A
 ## Staff email reconciliation
 
 Grant, revoke, hospital activation changes and initial manager assignment mark the registry pending in the same write. The Worker leases the update for one minute, reads the dedicated Access group and replaces changed membership with the union of enabled staff and owner. Concurrent edits keep pending status. Staging retries incomplete work every five minutes. Owner sync also checks for external drift.
+
+## Staff profiles
+
+The desk projects the signed-in hospital membership into the header. Super Admin can rename a staff profile through the existing revision-checked directory write. A name-only edit does not trigger email reconciliation.

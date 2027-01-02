@@ -50,3 +50,7 @@ Workers must use manual redirect handling for the fixed team certificate URL. Re
 ## Access group boundaries
 
 Only the standalone Worker sends the configured owner address and enabled hospital staff emails to the dedicated Access group. The token has broader account privileges than this operation requires. Restrict it to the staging account and rotate it if exposed. Preserve the separate owner rule and required PIN. A group update does not invalidate browser sessions. Every hospital request still checks current membership. Never share the managed group with other applications.
+
+## Staff display names
+
+Names have no effect on authorization. Only the owner can rename an existing manager or receptionist. A manager can set a name when granting Reception access at their hospital. Public and patient responses exclude staff profiles.
