@@ -10,7 +10,7 @@ async function publicKey(issuer,kid){
  const now=Date.now()
  if(!cached||cached.issuer!==issuer||now>=cached.expires||
     (!cached.keys.some(k=>k.kid===kid)&&now>=cached.retry)){
-  const res=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(5000)})
+  const res=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'manual',signal:AbortSignal.timeout(5000)})
   if(!res.ok)throw Error('Key service unavailable')
   const {keys}=await res.json()
   if(!Array.isArray(keys))throw Error('No keys')

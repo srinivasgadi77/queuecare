@@ -6,6 +6,8 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 
 ## Release notes
 
+- 2027-01-02 · Reproduced the key retrieval error in workerd. Switched the fixed Access certificate request to manual redirect handling and retained the non-2xx rejection. Tested signed headers and cookies in workerd, rejected a redirect in the regression test and passed all eleven suites, Android simulation, build and dry run.
+
 - 2027-01-02 · Fixed independent staff and owner sign-in links that pointed to the current page. Added verification diagnostics and tests for signed application cookies. Reviewed access guides and retained the existing role and token checks. All eleven suites, simulated Android, build and deployment dry run passed. Live verification pending.
 
 - 2027-01-01 · Owner approved private workers.dev staging with synthetic data. Added a Git-connected staging build path to replace the local D1 placeholder when D1_ID is configured. All eleven suites, Android simulation, production build and Wrangler dry run passed. Check [deployment](DEPLOYMENT.md#free-private-worker-for-synthetic-tests) for live validation steps. Managed site unchanged.

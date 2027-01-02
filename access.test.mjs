@@ -24,11 +24,19 @@ const verify=(jwt,config=env)=>identity(new Request('https://example.invalid/api
  ...(jwt?{'Cf-Access-Jwt-Assertion':jwt}:{})}}),config)
 const original=globalThis.fetch
 try{
- globalThis.fetch=async url=>{
+ globalThis.fetch=async (url,options)=>{
+  assert.equal(options.redirect,'manual')
   assert.equal(url,claims.iss+'/cdn-cgi/access/certs')
   return Response.json({keys:[{...jwk,kid:'one'}]})
  }
  const valid=await token()
+ const serveKeys=globalThis.fetch
+ globalThis.fetch=async (url,options)=>{
+  assert.equal(options.redirect,'manual')
+  return new Response(JSON.stringify({keys:[{...jwk,kid:'one'}]}),{status:302,headers:{location:'https://other.invalid'}})
+ }
+ assert.equal(await verify(valid),null)
+ globalThis.fetch=serveKeys
  const cookieRequest=(value,extra={})=>new Request('https://example.invalid/api',{headers:{cookie:'a=b; CF_Authorization='+value,...extra}})
  const issue={}
  assert(await identity(cookieRequest(valid),env))
