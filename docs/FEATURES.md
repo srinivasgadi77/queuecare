@@ -38,7 +38,7 @@ Estimated wait equals remaining consultation time plus the average consultation 
 
 ## Voice and phone alerts
 
-**Voice alerts** starts **On** with **Both** selected for new visits. Opening the page prepares audio automatically without playing a test. The switch shows the patient’s preference. Browser permission and speaker volume can still affect playback. If a gesture is required, tap the token card once. A blocked alert can retry on that tap, or the patient can use the explicit playback button.
+**Voice alerts** starts **On** with **Both** selected for new visits. Opening the page prepares audio automatically without playing a test. The switch shows the patient’s preference. Browser permission and speaker volume can still affect playback. If **Enable calls & hear my token** appears while waiting, tap it once to hear your token and prepare subsequent calls. When already next or called, tap **Play reminder** or **Play my call** if prompted. A tap on the token card can also prepare audio. A blocked alert can retry on that tap, or the patient can use the explicit playback button.
 
 The first reminder is for **next in line**. A visible visit page attempts a spoken call in **Telugu then English** on each new staff call. The phone uses bundled recordings. The language buttons allow manual playback. **Stop this message** ends one playback. Turning **Voice alerts** off mutes future calls for the visit in this browser session. Switching back on while the patient is next or called plays the current alert.
 

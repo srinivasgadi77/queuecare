@@ -158,3 +158,43 @@ assert.equal(readiness.at(-1),false)
 automatic.close()
 assert.equal(prepared.onstatechange,null)
 console.log('Automatic audio readiness, gesture recovery and interruption monitoring passed')
+
+import {playAlert} from './app/visit/phone-call.js'
+let allowed=false,androidContext
+const androidPlayer=callAudio({AudioContext:class {
+ constructor(){androidContext=this;this.state='suspended'}
+ async resume(){if(allowed)this.state='running'}
+ async decodeAudioData(bytes){assert(bytes.byteLength>5000);return bytes}
+ createBufferSource(){return {connect(){},start(){this.onended()},stop(){},disconnect(){}}}
+ async close(){}
+}})
+androidPlayer.unlock()
+const events=[],heard=new Set()
+async function dispatch(visit,gesture=false){
+ const event=phoneEvent(visit)
+ if(!gesture&&!shouldSpeak(visit,true,'both',heard))return
+ await new Promise(resolve=>{
+  const played=via=>{events.push([event,via]);if(event)heard.add(event);resolve()}
+  playAlert({android:true,gesture,player:androidPlayer,
+   element:error=>gesture?played('tap'):error(),
+   buffer:error=>androidPlayer.fallback(recording(visit,'both'),()=>played('context'),error),
+   fail:()=>{events.push([event,'blocked']);resolve()}})
+ })
+}
+await dispatch(sample)
+assert.deepEqual(events.pop(),['next','blocked'])
+allowed=true
+androidPlayer.unlock()
+await dispatch(waiting,true)
+await dispatch(sample)
+await dispatch(sample)
+androidContext.state='suspended'
+await dispatch({...calledVisit,callId:'a'})
+await dispatch({...calledVisit,callId:'a'})
+await dispatch({...calledVisit,callId:'b'})
+assert.deepEqual(events,[['','tap'],['next','context'],['called-a','context'],['called-b','context']])
+androidPlayer.close()
+let alternative=false
+playAlert({android:true,gesture:false,player:{ready:()=>true},buffer:fail=>fail(),element:()=>{alternative=true},fail:assert.fail})
+assert(alternative)
+console.log('Android blocked playback, one-tap preparation, next, call, resume, fallback and recall passed')

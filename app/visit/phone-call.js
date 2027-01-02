@@ -56,3 +56,14 @@ export function callAudio(host,onReady=()=>{}){
  }
  return {unlock,stop,fallback,ready:()=>context?.state==='running',close(){stop();if(context){context.onstatechange=null;context.close().catch(()=>{});context=null}}}
 }
+
+// On Android, use the already unlocked context for remote calls. Manual
+// playback must reach play() inside the tap, before any asynchronous work.
+export function playAlert({android,gesture,player,element,buffer,fail}){
+ if(android&&!gesture&&player.ready()){
+  buffer(()=>element(fail))
+ }else{
+  // A context suspended by the OS may resume even when media.play() fails.
+  element(()=>buffer(fail))
+ }
+}
