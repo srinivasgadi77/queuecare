@@ -79,3 +79,10 @@ globalThis.fetch=mock
 r=await syncStaff(env)
 assert.deepEqual(group.include,[rule(manager),rule(owner),rule(staff)])
 console.log('Access group backfill, grants, shared addresses, disable, retry and concurrent updates passed')
+delete group.is_default
+delete group.require
+delete group.exclude
+assert.equal((await syncStaff(env,true)).staffSync.status,'synced')
+globalThis.fetch=async()=>new Response('Private details',{status:403})
+assert.equal((await syncStaff(env,true)).staffSync.issue,'Read returned HTTP 403')
+globalThis.fetch=mock

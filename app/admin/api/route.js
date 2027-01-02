@@ -20,7 +20,7 @@ async function overview(r){
  hospitals.push({limit:26,...h,...metrics(s,now),devices:subscribed[h.id]||0,issues:issues.find(i=>i.hospital===h.id)?.n||0})
  }
  const {staffSync,...data}=r
- return reply({...data,hospitals,now,emailSync:syncStatus(r,env)})
+ return reply({...data,hospitals,now,emailIssue:staffSync?.status==='failed'?staffSync.issue:undefined,emailSync:syncStatus(r,env)})
 }
 export async function GET(req){
  const info={},headers=await identity(req,env,info)
