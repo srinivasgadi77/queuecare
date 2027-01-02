@@ -40,6 +40,7 @@ Each doctor starts a fresh sequence at midnight IST. No staff action is needed. 
 | Symptom | First check |
 | --- | --- |
 | Only the super admin screen is visible | Open the hospital details and choose **Reception**. An assigned Doctor account only sees its own console. |
+| Cloudflare sign-in repeats | Open the clean hospital or admin URL. If the session expired, use **Sign out and restart sign-in**. For verification errors share only the displayed reference with the administrator. |
 | No voice | Check the staff receipt. Follow the [voice checklist](FEATURES.md#voice-and-phone-alerts). |
 | Queue changed during an action | Refresh and verify the current token before retrying. A colleague may already have advanced it. |
 | QR link closed | Ask reception to check that the visit is active and issue a QR again if expired. |

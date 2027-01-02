@@ -1,5 +1,5 @@
 "use client"
-import {portal,method,signIn,signOut} from './login'
+import {portal,method,signIn,signOut,sitesLogin,loginHelp} from './login'
 import Team from './team'
 import Recall from './recall'
 import Station from './station'
@@ -10,13 +10,13 @@ import {Activity,LayoutList,History,Settings2,Plus,Clock3,Users,Pause,Play,Check
 import {atTime,schedule,breaks,wait,time,minute,token,nextNumber,visitId,visitRef,visitDate,roomLabel,roomNumber} from './model'
 export default function Page(){
  const [s,S]=useState(),[idx,I]=useState(0),[view,V]=useState('Queue'),[tab,T]=useState('Waiting'),[query,Q]=useState(''),[modal,M]=useState(''),[selection,P]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[now,N]=useState(0)
- const reads=useRef(0),lock=useRef(false),offset=useRef(0),dialog=useRef()
+ const reason=useRef(),reads=useRef(0),lock=useRef(false),offset=useRef(0),dialog=useRef()
  function api(){return '/api'+location.search}
  function receive(x){reads.current++;if(x.role==='Doctor')V('Doctor');offset.current=x.now-Date.now();N(x.now);S(x);I(prev=>x.docs[prev]?prev:0)}
  async function denied(r){
  if(![401,403].includes(r.status)&&!r.redirected)return false
  const info=await r.json().catch(()=>({}))
- lock.current=true;S(null);M('');E(info.signedIn?'denied':'auth')
+ reason.current=info.reason;lock.current=true;S(null);M('');E(info.signedIn?'denied':'auth')
  return true
  }
  async function refresh(){
@@ -68,7 +68,7 @@ export default function Page(){
  }catch{E('Could not confirm. Close and refresh before retrying.')}
  finally{B(false);if(!modal&&!dialog.current?.open)lock.current=false}
  }
- if(!s&&['auth','denied'].includes(error))return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><h2>{error==='denied'?'No access to this hospital':'Staff sign-in'}</h2>{error==='denied'?<><p>Check that you used the invited email address and the correct hospital link. Ask your administrator to verify your role.</p><a className="primary full" target="_top" href={signOut}>Sign out</a></>:<><p>Use the email address your hospital administrator registered with QSaathi.</p><a className="primary full" target="_top" href={signIn(portal+location.search)}>Sign in with {method}</a></>}<p>Here for a visit? Scan the QR code provided by reception to see your personal queue status.</p></div></main>
+ if(!s&&['auth','denied'].includes(error))return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><h2>{error==='denied'?'No access to this hospital':'Staff sign-in'}</h2>{error==='denied'?<><p>Check that you used the invited email address and the correct hospital link. Ask your administrator to verify your role.</p><a className="primary full" target="_top" href={signOut}>Sign out</a></>:<><p>{sitesLogin?'Use the email address your hospital administrator registered with QSaathi.':loginHelp(reason.current)}</p><a className="primary full" target="_top" href={signIn(portal+location.search)}>{sitesLogin?'Sign in with '+method:'Sign out and restart sign-in'}</a></>}<p>Here for a visit? Scan the QR code provided by reception to see your personal queue status.</p></div></main>
  if(!s)return <main>{error||'Opening reception…'}</main>
  const form=a=>e=>{e.preventDefault();run(a,{...Object.fromEntries(new FormData(e.target)),...(a==='add'?{here:e.nativeEvent.submitter?.value==='arrived'}:{})})}
  const canAdd=s.docs.length<s.limit

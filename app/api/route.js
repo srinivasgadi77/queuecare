@@ -7,10 +7,10 @@ import {dispatch} from '../notifications'
 import {commit,live} from '../commit'
 export const dynamic='force-dynamic'
 const result=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
-const denied=(signedIn=true)=>result({error:'Staff sign-in required',signedIn},403)
+const denied=(signedIn=true,reason)=>result({error:'Staff sign-in required',signedIn,reason},403)
 async function handle(req,write){
- const headers=await identity(req,env)
- if(!headers?.get('oai-authenticated-user-id')||!headers.get('oai-authenticated-user-email'))return denied(false)
+ const info={},headers=await identity(req,env,info)
+ if(!headers?.get('oai-authenticated-user-id')||!headers.get('oai-authenticated-user-email'))return denied(false,info.reason)
  const r=await registry(env.DB)
  const id=new URL(req.url).searchParams.get('hospital')
  const h=id?r.hospitals.find(x=>x.id===Number(id)):r.hospitals.find(x=>access(headers,env.STAFF_EMAIL,x))

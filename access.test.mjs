@@ -4,7 +4,8 @@ import {staff} from './app/access.js'
 import {access} from './app/registry.js'
 import {sitesLogin,signIn,signOut} from './app/login.js'
 assert.equal(sitesLogin,false)
-assert.equal(signIn('/?hospital=3'),'/?hospital=3')
+assert.equal(signIn('/?hospital=3&__cf_access_message=logged_out'),signOut)
+assert.equal(signIn('/admin'),signOut)
 assert.equal(signOut,'/cdn-cgi/access/logout')
 const env={ACCESS_TEAM:'clinic',ACCESS_AUD:'test-audience'}
 const algorithm={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'}
@@ -28,6 +29,13 @@ try{
   return Response.json({keys:[{...jwk,kid:'one'}]})
  }
  const valid=await token()
+ const cookieRequest=(value,extra={})=>new Request('https://example.invalid/api',{headers:{cookie:'a=b; CF_Authorization='+value,...extra}})
+ const issue={}
+ assert(await identity(cookieRequest(valid),env))
+ assert.equal(await identity(cookieRequest(await token({aud:['wrong']})),env,issue),null)
+ assert.equal(issue.reason,'audience')
+ assert.equal(await identity(cookieRequest(valid,{'Cf-Access-Jwt-Assertion':'invalid'}),env),null)
+ assert.equal(await identity(cookieRequest('fake'),env),null)
  const headers=await verify(valid)
  assert.equal(staff(headers,owner),false)
  assert.equal(access(headers,owner,{enabled:true,members:[{email:'staff@example.invalid',role:'Manager'}]}).role,'Manager')

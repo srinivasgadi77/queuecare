@@ -22,24 +22,37 @@ async function publicKey(issuer,kid){
 }
 
 // Construct a new internal identity. Never forward caller-provided email headers.
-export async function identity(req,env){
+export async function identity(req,env,info={}){
  if(sitesLogin)return req.headers
  const {ACCESS_TEAM:team,ACCESS_AUD:aud}=env
- const jwt=req.headers.get('Cf-Access-Jwt-Assertion')
- if(typeof team!=='string'||!/^[a-z0-9-]{1,63}$/.test(team)||!aud||!jwt||jwt.length>16384)return null
+ const fail=reason=>{info.reason=reason;return null}
+ // Static asset routing can omit the assertion header. Only accept a signed
+ // application cookie after the exact same checks, never plain identity headers.
+ const jwt=req.headers.get('Cf-Access-Jwt-Assertion')??req.headers.get('Cookie')?.match(/(?:^|;\s*)CF_Authorization=([^;]+)/)?.[1]
+ if(typeof team!=='string'||!/^[a-z0-9-]{1,63}$/.test(team)||!aud)return fail('config')
+ if(!jwt)return fail('session')
+ if(jwt.length>16384)return fail('format')
+ let step='format'
  try{
   const issuer='https://'+team+'.cloudflareaccess.com'
   const parts=jwt.split('.')
-  if(parts.length!==3)return null
+  if(parts.length!==3)return fail(step)
   const [head,body,sig]=parts
   const {alg,kid,crit}=decode(head)
-  if(alg!=='RS256'||!kid||typeof kid!=='string'||crit)return null
+  if(alg!=='RS256'||!kid||typeof kid!=='string'||crit)return fail('algorithm')
+  step='keys'
   const key=await publicKey(issuer,kid)
-  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(sig),new TextEncoder().encode(head+'.'+body)))return null
+  step='signature'
+  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(sig),new TextEncoder().encode(head+'.'+body)))return fail(step)
+  step='claims'
   const c=decode(body),now=Date.now()/1000
-  if(c.iss!==issuer||c.type!=='app'||!(Array.isArray(c.aud)?c.aud:[c.aud]).includes(aud)||
-     !Number.isFinite(c.exp)||c.exp<=now||(c.nbf!==undefined&&(!Number.isFinite(c.nbf)||c.nbf>now))||
-     typeof c.sub!=='string'||!c.sub.trim()||typeof c.email!=='string'||!/^\S+@\S+\.\S+$/.test(c.email))return null
+  if(c.iss!==issuer)return fail('issuer')
+  if(c.type!=='app')return fail('type')
+  if(!(Array.isArray(c.aud)?c.aud:[c.aud]).includes(aud))return fail('audience')
+  if(
+     !Number.isFinite(c.exp)||c.exp<=now||(c.nbf!==undefined&&(!Number.isFinite(c.nbf)||c.nbf>now)))return fail('expired')
+  if(
+     typeof c.sub!=='string'||!c.sub.trim()||typeof c.email!=='string'||!/^\S+@\S+\.\S+$/.test(c.email))return fail('account')
   return new Headers({'oai-authenticated-user-id':c.sub,'oai-authenticated-user-email':c.email.toLowerCase()})
- }catch{return null}
+ }catch{return fail(step)}
 }

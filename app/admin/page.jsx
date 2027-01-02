@@ -1,5 +1,5 @@
 "use client"
-import {portal,method,signIn,signOut,instructions,sitesLogin} from '../login'
+import {portal,method,signIn,signOut,instructions,sitesLogin,loginHelp} from '../login'
 import {useEffect,useRef,useState} from 'react'
 import {Activity,LayoutDashboard,Hospital,Users,CreditCard,Bell,History,Settings,Plus,Clock3,Stethoscope,Search,X,ChevronDown,Ellipsis,CalendarDays,TriangleAlert,RefreshCw,ShieldCheck,CheckCircle2} from 'lucide-react'
 import Contacts from './contacts'
@@ -25,7 +25,7 @@ export default function Admin(){
  try{
  const res=await fetch('/admin/api',{cache:'no-store',...(body?{method:'POST',headers:{'content-type':'application/json','x-queue':'owner'},body:JSON.stringify(body)}:{})})
  if(id!==seq.current)return
- if(res.redirected||[401,403].includes(res.status)){set(false);M(null);return}
+ if(res.redirected||[401,403].includes(res.status)){const info=await res.json().catch(()=>({}));if(id!==seq.current)return;E(info.reason);set(false);M(null);return}
  const a=await res.json()
  if(id!==seq.current)return
  if(!res.ok){E(a.error||'Could not load the dashboard.');return}
@@ -42,7 +42,7 @@ export default function Admin(){
  useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal])
  function go(i,f='all'){if(tab===7&&i!==7)load();T(i);Q('');F(f);P(0);M(null);N('');E('')}
  function open(action,h,member){E('');N('');K('');C(h?.id||data?.hospitals.find(x=>x.enabled&&!x.demo)?.id||1);R('Reception');L(h?.plan||'Trial');M({action,h,member,rev:data?.rev})}
- if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>Use the platform owner’s email to manage hospitals and staff.</p><a className="primary full" target="_top" href={signIn("/admin")}>Sign in with {method}</a>{!sitesLogin&&<a href={signOut} className="full">Sign out and switch account</a>}<a href="/" className="full">Staff sign-in</a></div></main>
+ if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>{sitesLogin?'Use the platform owner’s email to manage hospitals and staff.':loginHelp(error)}</p><a className="primary full" target="_top" href={signIn("/admin")}>{sitesLogin?'Sign in with '+method:'Sign out and restart sign-in'}</a><a href="/" className="full">Staff sign-in</a></div></main>
  if(!data)return <main>{error||'Opening Super Admin…'}{error&&<button onClick={()=>load()}>Try again</button>}</main>
  const {hospitals:all,threshold,events,now}=data,enabled=all.filter(h=>h.enabled),sum=k=>enabled.reduce((n,h)=>n+h[k],0)
  const avg=sum('count')?Math.round(sum('total')/sum('count'))+' min':'—'

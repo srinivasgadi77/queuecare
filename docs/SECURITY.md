@@ -42,3 +42,5 @@ Normal desk permissions still apply. Managers and the owner can maintain doctor 
 ## Reused tokens
 
 Printed tokens can repeat every day. They do not establish patient identity or grant access. Internal visit IDs are also not credentials. For support, verify the correct hospital, doctor, date and visit before viewing a phone number or reissuing a QR link. Public links retain their existing authorization and expiry rules.
+
+On independent builds the assertion header takes precedence. When absent, a CF_Authorization application cookie must pass the same signature, issuer, audience, identity and time checks. An invalid assertion never falls back to another credential. Verification failures return a short reason without tokens or user details.

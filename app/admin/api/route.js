@@ -21,7 +21,8 @@ async function overview(r){
  return reply({...r,hospitals,now})
 }
 export async function GET(req){
- if(!staff(await identity(req,env),env.STAFF_EMAIL))return reply({},403)
+ const info={},headers=await identity(req,env,info)
+ if(!staff(headers,env.STAFF_EMAIL))return reply({reason:info.reason||'owner'},403)
  return overview(await registry(env.DB))
 }
 export async function POST(req){
