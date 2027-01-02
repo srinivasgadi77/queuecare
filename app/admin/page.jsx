@@ -30,7 +30,7 @@ export default function Admin(){
  if(id!==seq.current)return
  if(!res.ok){E(a.error||'Could not load the dashboard.');return}
  set(a);E('')
- if(body){M(null);N('Changes saved');if(body.action==='create'){go(1);open('details',a.hospitals.at(-1))}
+ if(body){M(null);N(body.action==='sync'?'': 'Changes saved');if(body.action==='create'){go(1);open('details',a.hospitals.at(-1))}
  if(body.action==='grant'){
  const issued=a.hospitals.find(x=>x.id===body.id)
  open('invite',issued,issued.members.find(x=>x.email===body.email.trim().toLowerCase()))
@@ -43,6 +43,7 @@ export default function Admin(){
  function go(i,f='all'){if(tab===7&&i!==7)load();T(i);Q('');F(f);P(0);M(null);N('');E('')}
  function open(action,h,member){E('');N('');K('');C(h?.id||data?.hospitals.find(x=>x.enabled&&!x.demo)?.id||1);R('Reception');L(h?.plan||'Trial');M({action,h,member,rev:data?.rev})}
  if(data===false)return <main className="visit"><div className="line brand"><i><Activity/></i>QSaathi</div><div className="panel pad"><ShieldCheck/><h2>Super Admin</h2><p>{sitesLogin?'Use the platform owner’s email to manage hospitals and staff.':loginHelp(error)}</p><a className="primary full" target="_top" href={signIn("/admin")}>{sitesLogin?'Sign in with '+method:'Sign out and restart sign-in'}</a><a href="/" className="full">Staff sign-in</a></div></main>
+ const emailWarning=!data?.emailSync||data.emailSync==='synced'?null:<p className="warn" role="status">{data.emailSync==='manual'?'Automatic email setup is off. Check the Cloudflare email list before sharing sign-in details.':data.emailSync==='failed'?'Email sync failed. Check the Cloudflare group and Worker settings. New staff may have to wait for a code.':'Email sync is pending. Wait for it to finish before requesting a code.'}</p>
  if(!data)return <main>{error||'Opening Super Admin…'}{error&&<button onClick={()=>load()}>Try again</button>}</main>
  const {hospitals:all,threshold,events,now}=data,enabled=all.filter(h=>h.enabled),sum=k=>enabled.reduce((n,h)=>n+h[k],0)
  const avg=sum('count')?Math.round(sum('total')/sum('count'))+' min':'—'
@@ -81,7 +82,8 @@ export default function Admin(){
  <div className="adFlex adTitle"><div><h1>{tab===0?'Hospital overview':tabs[tab]}</h1>{tab!==7&&<small><button aria-label="Refresh dashboard" onClick={()=>load()}><RefreshCw/></button>Updated {new Date(now).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})} IST</small>}</div>
  {tab<4&&<button className="primary" onClick={()=>open(tab===2?'grant':'create')}><Plus/>{tab===2?'Grant access':'Add hospital'}</button>}</div>
  {error&&!modal&&<p className="warn">{error}</p>}{notice&&<p className="green" role="status">{notice}</p>}
- {tab===2&&<p className="adNote"><b>Staff sign in with {method}</b> using the email you register. Patient QR links remain accessible without sign-in.</p>}
+ {tab===2&&<p className="adNote"><b>Staff sign in with {method}</b> using the email you register.</p>}
+ {tab===2&&data.emailSync&&<div className="adFlex adNote">{emailWarning||<b role="status">Cloudflare email list synced</b>}{data.emailSync!=='manual'&&<button className="outline" disabled={busy} onClick={()=>load({action:'sync',rev:data.rev})}>Sync now</button>}</div>}
  {tab===0&&<div className="adMetrics"><Metric Icon={Hospital} label="Active hospitals" value={enabled.length} color="teal"/><Metric Icon={Stethoscope} label="Consulting now" value={sum('consulting')} color="blue"/><Metric Icon={Users} label="Patients waiting" value={sum('waiting')} color="violet"/><Metric Icon={Clock3} label="Avg. est. wait" value={avg} color="orange"/></div>}
  {tab===3&&<div className="adMetrics"><Metric Icon={CreditCard} label="Monthly fees" value={money(revenue)} color="teal"/><Metric Icon={Hospital} label="Paid hospitals" value={enabled.filter(x=>x.plan==='Paid').length} color="blue"/><Metric Icon={CalendarDays} label="Trials" value={enabled.filter(x=>x.plan==='Trial').length} color="violet"/><Metric Icon={TriangleAlert} label="Overdue" value={enabled.filter(x=>x.plan==='Overdue').length} color="orange"/></div>}
  {tab<5&&<div className="panel">
@@ -104,6 +106,7 @@ export default function Admin(){
  {tab===6&&<form className="panel pad adForm" key={data.rev} onSubmit={submit}><h2>Overview & onboarding</h2><label>Long wait threshold in minutes<input type="number" min="1" max="360" name="threshold" defaultValue={threshold} required/></label><label>Default trial length for new hospitals in days<input type="number" min="1" max="365" name="trial" defaultValue={data.trial} required/></label><button className="primary" disabled={busy}>Save settings</button></form>}
  </div>
  <dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)M(null)}}><div className="adFlex"><h2>{action==='details'?h.name:forms[action]}</h2><button aria-label="Close dialog" disabled={busy} onClick={()=>M(null)}><X/></button></div>
+ {['invite','details'].includes(action)&&emailWarning}
  {action==='invite'&&member&&<><p>{h.name} · {member.role}</p><div className="adContact"><b>{member.email}</b><p>{instructions.replace('below','above')}</p><code>{link(h)}</code></div><p>Only the assigned email can use this invitation. Share these details privately. No email has been sent.</p><button className="primary full" onClick={()=>copyInvite(h,member)}>Copy invitation</button><p className="inviteCopy" role="status">{copy}</p></>}
  {action==='details'&&<><p>{h.area||'Location not set'} · {h.plan} · {h.members.length} staff accounts</p>
  <div className="adContact"><small>Manager / supervisor</small>{h.supervisor&&<b>{h.supervisor} </b>}{h.phone?<a href={'tel:+91'+h.phone}>+91 {h.phone}</a>:'Contact not set'}<p>{h.doctors.length} of {h.limit} doctor slots in use</p></div>

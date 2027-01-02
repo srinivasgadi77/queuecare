@@ -46,3 +46,7 @@ Baseline source [907ffac](https://github.com/srinivasgadi77/queuecare/commit/907
 ## Updating this tracker
 
 For each material change record the date, scope, review decision, test evidence, commit or PR, hosted version and any unverified behavior. Link the matching guide chapter. Use a separate status for implemented, deployed and verified on a device. Avoid patient data in evidence.
+
+## Staff email provisioning
+
+Implemented optional staging Access group sync and owner retry. Verify live OTP delivery with the mailbox holder after setup. Keep manual policy management for deployments without the integration.

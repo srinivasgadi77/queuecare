@@ -73,3 +73,7 @@ Only the platform owner can open the cross-hospital directory. It includes archi
 ## Hospital staff access
 
 Managers open **Staff access** on the hospital desk to grant or revoke Reception and assigned Doctor logins. The list excludes managers, other hospitals and patient data. A copied invitation contains login instructions and a hospital link. Granting access does not send email. Only Super Admin manages managers. See [permissions](SECURITY.md).
+
+## Staff sign-in
+
+With automatic sync configured, save the staff role once. Super Admin can check Staff access and use Sync now. Share the hospital link privately. The staff member requests a code at sign-in. Removing the last enabled role removes the email from the managed group. Manual and ChatGPT sign-in setups remain available.

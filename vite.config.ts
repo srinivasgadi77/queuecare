@@ -22,7 +22,7 @@ if (stagingDB && (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(staging
 }
 
 const localBindingConfig = {
-  ...(stagingDB ? { name: "queuecare", workers_dev: true, preview_urls: false, keep_vars: true } : {}),
+  ...(stagingDB ? { name: "queuecare", workers_dev: true, preview_urls: false, keep_vars: true, triggers: { crons: ["*/5 * * * *"] } } : {}),
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1

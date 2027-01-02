@@ -67,7 +67,7 @@ export function edit(r,b,now,s,owner){
  let h=r.hospitals.find(x=>x.id===b.id),event
  function loginEmail(value){
  const email=String(value??'').trim().toLowerCase()
- check(email.length<=200&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email!==owner.toLowerCase(),'Use a valid email other than the owner account')
+ check(email.length<=200&&/^[^\s@*,;<>]+@[^\s@*,;<>]+\.[^\s@*,;<>]+$/.test(email)&&email!==owner.toLowerCase(),'Use a valid email other than the owner account')
  return email
  }
  const name=str(b.name),area=str(b.area)

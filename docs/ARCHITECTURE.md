@@ -46,3 +46,7 @@ Both the desk and self-registration use [the queue model](../app/model.js) to de
 ## Staff sign-in
 
 The managed build uses the existing Sites gateway. The independent build uses [Access verification](../app/identity.js) on the desk and owner APIs. Authentication precedes the registry lookup. [Manager changes](../app/api/team.js) check current hospital membership, enforce role limits and update the same registry as Super Admin with revision checks against both the registry and the doctor list. No additional tables are needed.
+
+## Staff email reconciliation
+
+Grant, revoke, hospital activation changes and initial manager assignment mark the registry pending in the same write. The Worker leases the update for one minute, reads the dedicated Access group and replaces changed membership with the union of enabled staff and owner. Concurrent edits keep pending status. Staging retries incomplete work every five minutes. Owner sync also checks for external drift.

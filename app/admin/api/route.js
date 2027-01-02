@@ -1,3 +1,4 @@
+import {syncStaff,markPending,syncStatus} from '../../staff-sync.js'
 import {identity} from '../../identity'
 import {env} from 'cloudflare:workers'
 import {directory,reveal} from '../directory'
@@ -18,7 +19,8 @@ async function overview(r){
  const s=desks.has(h.id)?JSON.parse(desks.get(h.id)):await desk(db,h)
  hospitals.push({limit:26,...h,...metrics(s,now),devices:subscribed[h.id]||0,issues:issues.find(i=>i.hospital===h.id)?.n||0})
  }
- return reply({...r,hospitals,now})
+ const {staffSync,...data}=r
+ return reply({...data,hospitals,now,emailSync:syncStatus(r,env)})
 }
 export async function GET(req){
  const info={},headers=await identity(req,env,info)
@@ -35,12 +37,15 @@ export async function POST(req){
  if(b.action==='reveal')return reveal(db,r,b.ref,reply)
  const conflict=()=>reply({error:'The directory changed. Reload and retry.'},409)
  if(r.rev!==b.rev)return conflict()
+ if(b.action==='sync'&&syncStatus(r,env)&&syncStatus(r,env)!=='manual')return overview(await syncStaff(env,true))
  const h=r.hospitals.find(h=>h.id===b.id),s=h?await desk(db,h):null
  try{edit(r,b,Date.now(),s,env.STAFF_EMAIL)}catch(e){return reply({error:e.message},400)}
+ const changed=['toggle','grant','revoke'].includes(b.action)||(b.action==='create'&&b.managerEmail)
+ if(changed)markPending(r,env)
  const guard=!!h&&['toggle','edit','grant'].includes(b.action)
  const sql='UPDATE registry SET data=?,rev=rev+1 WHERE id=1 AND rev=?'+(guard?' AND EXISTS(SELECT 1 FROM desk WHERE id=? AND rev=?)':'')
  const res=await db.prepare(sql).bind(JSON.stringify(r),r.rev,...(guard?[h.id,s.rev]:[])).run()
  if(!res.meta.changes)return conflict()
  r.rev++
- return overview(r)
+ return overview(changed?await syncStaff(env):r)
 }

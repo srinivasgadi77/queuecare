@@ -22,7 +22,7 @@ async function handle(req,write){
  if(write){
  if(req.headers.get('x-queue')!=='desk')return denied()
  const b=await req.json(),now=Date.now()
- if(b.action==='team')return team(env.DB,r,h,s,m,b,env.STAFF_EMAIL)
+ if(b.action==='team')return team(env.DB,r,h,s,m,b,env.STAFF_EMAIL,env)
  if(b.action==='reminders'){
  if(b.hospitalId!==h.id)return denied()
  if(m.role==='Doctor')s.docs=[s.docs[m.doc]]

@@ -49,3 +49,5 @@ Each doctor starts a fresh sequence at midnight IST. No staff action is needed. 
 ## Keeping the guide current
 
 This guide builds on [application snapshot 907ffac](https://github.com/srinivasgadi77/queuecare/commit/907ffac6d2162244b87ecd33cbb20f3e8bfa0676). Track changes in the relevant chapter in the same pull request as the code. Update [ROADMAP.md](ROADMAP.md) when work ships or needs verification. Use Git history for the exact revision and record the hosted release separately. Keep patient details, private QR links and credentials out of documentation.
+
+See [automatic staff email setup](DEPLOYMENT.md#optional-automatic-staff-email-sync) for Cloudflare staging.

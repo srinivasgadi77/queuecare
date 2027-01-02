@@ -52,6 +52,7 @@ export default function Team({hospital,hospitalId}){
    </form>}
    {busy&&<p role="status">Updating staff list…</p>}
    {error&&<p className="warn" role="alert">{error}</p>}
+   {data?.emailSync&&data.emailSync!=='synced'&&<p role="status" className="warn">{data.emailSync==='manual'?'Ask Super Admin to check the Cloudflare email list.':'Email list update pending. New staff may have to wait for a code. Contact Super Admin if this continues.'}</p>}
    {notice&&<p className="green" role="status">{notice}</p>}
    {!data&&!busy&&<button className="outline full" onClick={()=>request('list')}>Reload staff list</button>}
    {data&&<><h3>Reception and doctors ({data.members.length})</h3>

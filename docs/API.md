@@ -84,3 +84,7 @@ Use POST `/admin/api` with the owner session and `x-queue: owner`. Keep search t
 Views are `patients`, `returning` and `doctors`. Clear date when selecting doctors. Read the doctor filter IDs from `options`. The result includes filtered totals, page metadata and up to 12 entries. Send `action` equal to `reveal` with the selected row’s exact `ref` object for a logged lookup. Refetch after 409. These two actions use their own revision checks instead of the ordinary admin edit payload.
 
 Desk actions `doctor` and `settings` accept optional `mobile`. Omission preserves an existing value. An empty string clears it.
+
+## Staff email sync
+
+Owner overview and manager team results include emailSync (manual, pending, updating, failed, synced or null on Sites). An owner can POST action sync with current rev and the usual owner header to /admin/api. No client-supplied group, credentials or address list is accepted. A saved role remains committed if the provider fails. Check sync status separately.
